@@ -30,3 +30,6 @@ The all-frames PNG is 1000 x 1727 RGB, with baked checkerboard, labels, grid lin
 
 ## Owner-supplied runtime atlas (2026-12-11)
 The owner supplied `9773.png` in the Phone App project conversation. Binary inspection confirms 1536 x 2288 RGBA, actual transparency, 8 x 11 cells of 192 x 208, and exactly 73 nonempty and 15 fully transparent cells in the documented row counts. Visual inspection shows unlabeled sprites in the expected order. SHA-256: `d83e32b3cd5a284f0ee31cdec15ce6a25664588a1f0daae76fb863b58ae9da93`. Use this file directly; no preview extraction required. Exact provenance/revision and playback appearance have not been independently verified. Keep the binary local or private until public distribution is explicitly approved. Retrieve the owner upload from project conversation/Library on resume if available.
+
+## Publication decision
+The owner approved committing Jen's generated character artwork and sprite atlases to the public repository on 2026-12-11. Version runtime assets and sanitized animation metadata alongside code for reproducible builds. Private lore, conversations, credentials and unrelated private assets remain excluded. This supersedes earlier publication restrictions for these approved assets.
