@@ -1,0 +1,45 @@
+name: Android playground
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Test animation playback and sprite mapping
+        run: dotnet test tests/Jen.Animation.Tests/Jen.Animation.Tests.csproj --configuration Release
+
+      - name: Install Android workload
+        run: dotnet workload install maui-android --version "$(dotnet --version)"
+
+      - name: Install Android SDK dependencies
+        run: >-
+          dotnet build src/Jen.App/Jen.App.csproj -t:InstallAndroidDependencies
+          -p:AndroidSdkDirectory="$ANDROID_HOME" -p:JavaSdkDirectory="$JAVA_HOME_17_X64"
+          -p:AcceptAndroidSDKLicenses=true
+
+      - name: Build and sign debug APK
+        run: >-
+          dotnet publish src/Jen.App/Jen.App.csproj --configuration Debug
+          -p:JavaSdkDirectory="$JAVA_HOME_17_X64" -p:AndroidSdkDirectory="$ANDROID_HOME"
+          -p:AndroidPackageFormats=apk -p:EmbedAssembliesIntoApk=true
+          --output artifacts/android
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pocket-jen-debug-apk
+          path: artifacts/android/*-Signed.apk
+          if-no-files-found: error
