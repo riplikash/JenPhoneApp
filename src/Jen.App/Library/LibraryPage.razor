@@ -1,0 +1,284 @@
+@using Jen.Library
+@using Jen.Library.GoogleDrive
+@inject LibraryShelves Shelves
+@inject DriveGrimoireSource Drive
+@inject IGoogleAccessTokenProvider Google
+@inject LibrarySettings Settings
+
+<main class="library @(reading is null ? "browsing" : "reading")">
+    <section class="shelf-pane" aria-label="Shelves">
+        <header class="library-bar">
+            @if (trail.Count > 1)
+            {
+                <button class="icon" aria-label="Back to @trail[^2].Title" @onclick="UpAsync">‹</button>
+            }
+            <h1>@(trail.Count > 0 ? trail[^1].Title : "Library")</h1>
+            @if (stage == Stage.Shelf)
+            {
+                <button class="icon" aria-label="Refresh" disabled="@busy" @onclick="RefreshAsync">↻</button>
+            }
+            <button class="icon" aria-label="Library settings" @onclick="ShowSetup">⚙</button>
+        </header>
+
+        @if (notice is not null)
+        {
+            <p class="notice">@notice</p>
+        }
+
+        @switch (stage)
+        {
+            case Stage.Loading:
+                <p class="hint">Opening the library…</p>
+                break;
+            case Stage.SignIn:
+                <div class="setup">
+                    <p>Your grimoires live in Google Drive. Sign in to read them here. The app only asks to view your Drive, never to change it.</p>
+                    <button class="primary" disabled="@busy" @onclick="SignInAsync">Sign in with Google</button>
+                    <button disabled="@busy" @onclick="UseSampleAsync">Try the sample shelf instead</button>
+                </div>
+                break;
+            case Stage.Setup:
+                <div class="setup">
+                    <p>The Library reads one Google Drive folder. It looks for a folder named “@LibrarySettings.DefaultFolderName” first. To use a different one, paste the folder's link from Drive.</p>
+                    <input type="url" placeholder="https://drive.google.com/drive/folders/…" @bind="folderLink" />
+                    <button class="primary" disabled="@busy" @onclick="UseFolderLinkAsync">Use this folder</button>
+                    <button disabled="@busy" @onclick="FindDefaultFolderAsync">Find “@LibrarySettings.DefaultFolderName” again</button>
+                    <button disabled="@busy" @onclick="UseSampleAsync">Use the sample shelf</button>
+                </div>
+                break;
+            case Stage.Shelf:
+                @if (entries.Count == 0)
+                {
+                    <p class="hint">This shelf is empty.</p>
+                }
+                <ul class="entries">
+                    @foreach (var entry in entries)
+                    {
+                        <li>
+                            <button class="entry @(entry.IsShelf ? "shelf" : "grimoire") @(reading?.Grimoire?.Id == entry.Id ? "selected" : "")"
+                                    @onclick="() => ChooseAsync(entry)">
+                                <span class="glyph" aria-hidden="true">@(entry.IsShelf ? "▤" : "✦")</span>
+                                <span class="entry-title">@entry.Name.Name</span>
+                                @if (Edition(entry) is { } edition)
+                                {
+                                    <span class="entry-date">@edition</span>
+                                }
+                            </button>
+                        </li>
+                    }
+                </ul>
+                break;
+        }
+    </section>
+
+    <section class="reader-pane" aria-label="Grimoire">
+        @if (reading is not null)
+        {
+            <header class="library-bar reader-bar">
+                <button class="icon" aria-label="Back to shelf" @onclick="CloseReading">‹</button>
+                <h1>@(reading.Grimoire is { } open ? GrimoireTitle.Parse(open.Title).Name : "Grimoire")</h1>
+            </header>
+            @if (reading.IsOfflineCopy)
+            {
+                <p class="notice">Showing the copy saved on this phone. @Describe(reading.Problem)</p>
+            }
+            @if (reading.Grimoire is null)
+            {
+                <p class="notice">This grimoire isn't saved on the phone yet. @Describe(reading.Problem) @reading.Detail</p>
+            }
+            else
+            {
+                <article class="grimoire">@((MarkupString)readingHtml)</article>
+            }
+        }
+        else
+        {
+            <p class="hint reader-empty">Choose a grimoire to read.</p>
+        }
+    </section>
+</main>
+
+@code {
+    private enum Stage { Loading, SignIn, Setup, Shelf }
+
+    private sealed record Step(string Id, string Title);
+
+    private Stage stage = Stage.Loading;
+    private readonly List<Step> trail = [];
+    private IReadOnlyList<LibraryEntry> entries = [];
+    private ReadingView? reading;
+    private string readingHtml = string.Empty;
+    private string? notice;
+    private string? folderLink;
+    private bool busy;
+
+    protected override Task OnInitializedAsync() => StartAsync(interactive: false);
+
+    private async Task StartAsync(bool interactive)
+    {
+        notice = null;
+        if (Settings.UseSample)
+        {
+            await OpenRootAsync(SampleGrimoireSource.RootId, "Sample shelf");
+            return;
+        }
+        if (Settings.DriveFolderId is { } folderId)
+        {
+            await OpenRootAsync(folderId, "Library");
+            return;
+        }
+        await Guard(async () =>
+        {
+            if (await Google.GetAccessTokenAsync(interactive) is null)
+            {
+                stage = Stage.SignIn;
+                return;
+            }
+            await FindDefaultFolderCoreAsync();
+        });
+    }
+
+    private Task SignInAsync() => Guard(async () =>
+    {
+        if (await Google.GetAccessTokenAsync(interactive: true) is null)
+        {
+            notice = "Sign-in was cancelled.";
+            return;
+        }
+        Settings.UseSample = false;
+        if (Settings.DriveFolderId is { } folderId)
+            await OpenRootAsync(folderId, "Library");
+        else
+            await FindDefaultFolderCoreAsync();
+    });
+
+    private Task FindDefaultFolderAsync() => Guard(FindDefaultFolderCoreAsync);
+
+    private async Task FindDefaultFolderCoreAsync()
+    {
+        var folderId = await Drive.FindFolderAsync(LibrarySettings.DefaultFolderName);
+        if (folderId is null)
+        {
+            stage = Stage.Setup;
+            notice = $"No folder named “{LibrarySettings.DefaultFolderName}” was found in your Drive.";
+            return;
+        }
+        Settings.DriveFolderId = folderId;
+        Settings.UseSample = false;
+        await OpenRootAsync(folderId, "Library");
+    }
+
+    private Task UseFolderLinkAsync() => Guard(async () =>
+    {
+        if (!DriveFolderReference.TryParse(folderLink, out var folderId))
+        {
+            notice = "That doesn't look like a Google Drive folder link.";
+            return;
+        }
+        Settings.DriveFolderId = folderId;
+        Settings.UseSample = false;
+        await OpenRootAsync(folderId, "Library");
+    });
+
+    private Task UseSampleAsync() => Guard(async () =>
+    {
+        Settings.UseSample = true;
+        await OpenRootAsync(SampleGrimoireSource.RootId, "Sample shelf");
+    });
+
+    private void ShowSetup()
+    {
+        notice = null;
+        trail.Clear();
+        reading = null;
+        stage = Stage.Setup;
+    }
+
+    private async Task OpenRootAsync(string shelfId, string title)
+    {
+        trail.Clear();
+        trail.Add(new Step(shelfId, title));
+        reading = null;
+        await LoadShelfAsync();
+    }
+
+    private async Task LoadShelfAsync()
+    {
+        var view = await Shelves.BrowseAsync(trail[^1].Id);
+        entries = view.Entries;
+        if (view.Problem == LibraryProblem.NotSignedIn && !view.IsOfflineCopy)
+        {
+            stage = Stage.SignIn;
+            return;
+        }
+        stage = Stage.Shelf;
+        notice = view.Problem is null ? null
+            : view.IsOfflineCopy ? $"Showing the shelf saved on this phone. {Describe(view.Problem)}"
+            : $"{Describe(view.Problem)} {view.Detail}";
+    }
+
+    private Task RefreshAsync() => Guard(LoadShelfAsync);
+
+    private Task UpAsync() => Guard(async () =>
+    {
+        trail.RemoveAt(trail.Count - 1);
+        reading = null;
+        await LoadShelfAsync();
+    });
+
+    private Task ChooseAsync(LibraryEntry entry) => Guard(async () =>
+    {
+        if (entry.IsShelf)
+        {
+            trail.Add(new Step(entry.Id, entry.Name.Name));
+            reading = null;
+            await LoadShelfAsync();
+            return;
+        }
+        notice = $"Opening {entry.Name.Name}…";
+        StateHasChanged();
+        var view = await Shelves.OpenAsync(entry);
+        readingHtml = view.Grimoire is { } text ? await Task.Run(() => GrimoireRenderer.ToHtml(text.Markdown)) : string.Empty;
+        reading = view;
+        notice = null;
+    });
+
+    private void CloseReading() => reading = null;
+
+    private async Task Guard(Func<Task> action)
+    {
+        if (busy)
+            return;
+        busy = true;
+        try
+        {
+            await action();
+        }
+        catch (LibraryUnavailableException failure)
+        {
+            notice = failure.Problem == LibraryProblem.NotSignedIn ? null : failure.Message;
+            if (failure.Problem == LibraryProblem.NotSignedIn)
+                stage = Stage.SignIn;
+            else if (stage == Stage.Loading)
+                stage = Stage.Setup;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private static string? Edition(LibraryEntry entry) =>
+        entry.Name.BackupDate is { } date ? $"Backup {date:MMM d, yyyy}"
+        : entry.ModifiedAt is { } modified ? $"Edited {modified.ToLocalTime():MMM d, yyyy}"
+        : null;
+
+    private static string Describe(LibraryProblem? problem) => problem switch
+    {
+        LibraryProblem.NotSignedIn => "Sign in to Google to get the latest version.",
+        LibraryProblem.Unreachable => "Google Drive can't be reached right now.",
+        LibraryProblem.NotFound => "Drive couldn't find it. It may have been moved or deleted.",
+        LibraryProblem.Failed => "Google Drive didn't answer as expected.",
+        _ => string.Empty
+    };
+}

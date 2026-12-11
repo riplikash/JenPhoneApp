@@ -3,8 +3,11 @@
     <Project Path="src/Jen.App/Jen.App.csproj" />
     <Project Path="src/Jen.Animation.Domain/Jen.Animation.Domain.csproj" />
     <Project Path="src/Jen.Animation.Sprites/Jen.Animation.Sprites.csproj" />
+    <Project Path="src/Jen.Library/Jen.Library.csproj" />
+    <Project Path="src/Jen.Library.GoogleDrive/Jen.Library.GoogleDrive.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Jen.Animation.Tests/Jen.Animation.Tests.csproj" />
+    <Project Path="tests/Jen.Library.Tests/Jen.Library.Tests.csproj" />
   </Folder>
 </Solution>

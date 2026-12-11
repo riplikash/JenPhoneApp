@@ -1,7 +1,7 @@
 * { box-sizing: border-box; }
 :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #201a26; color: #f4edf6; }
 body { margin: 0; }
-.playground { height: 100dvh; display: grid; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+.playground { height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
 .stage { position: relative; display: grid; place-items: center; overflow: hidden;
     background: radial-gradient(ellipse at 50% 70%, #5a3a50, #291e32 72%); }
 .stage-label, .state-label { position: absolute; left: 16px; font-size: 14px; }
@@ -22,4 +22,54 @@ input { accent-color: #bd83bd; }
 .actions { display: flex; align-items: center; justify-content: space-between; }
 @media (min-width: 700px) and (min-aspect-ratio: 1/1) {
     .playground { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+
+/* App shell: one screen above a bottom tab bar. */
+.shell { height: 100dvh; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+.screen { min-height: 0; }
+.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
+    background: #1a1520; border-top: 1px solid #3a2f44; }
+
+/* Library */
+.library { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr); }
+.library.browsing .reader-pane, .library.reading .shelf-pane { display: none; }
+.shelf-pane, .reader-pane { min-height: 0; overflow-y: auto; }
+.library-bar { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 8px;
+    padding: 8px 12px; background: #201a26ee; border-bottom: 1px solid #3a2f44; }
+.library-bar h1 { flex: 1; margin: 0; font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+button.icon { min-width: 44px; font-size: 20px; padding: 0 8px; }
+.notice { margin: 10px 12px; padding: 10px 12px; border-radius: 9px; background: #3b2a3f; color: #ead7ee; font-size: 14px; }
+.hint { margin: 24px 16px; color: #b9a6bf; }
+.setup { display: grid; gap: 10px; padding: 12px 16px; }
+.setup p { margin: 0 0 4px; line-height: 1.45; }
+.setup input { font: inherit; min-height: 44px; padding: 8px 10px; border-radius: 9px; border: 1px solid #5b4b66;
+    background: #2a2233; color: inherit; }
+button.primary { background: #774c75; border-color: #d7a9d4; }
+.entries { list-style: none; margin: 0; padding: 8px 10px 16px; display: grid; gap: 6px; }
+.entry { width: 100%; display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: center;
+    column-gap: 8px; text-align: left; padding: 10px 12px; }
+.entry .glyph { grid-row: span 2; font-size: 18px; color: #d7a9d4; text-align: center; }
+.entry-title { font-weight: 600; }
+.entry-date { font-size: 12px; color: #b9a6bf; }
+.entry.selected { background: #774c75; border-color: #d7a9d4; }
+
+/* Grimoire text */
+.grimoire { padding: 8px 18px 40px; line-height: 1.6; font-size: 16px; overflow-wrap: anywhere; }
+.grimoire h1, .grimoire h2, .grimoire h3 { line-height: 1.25; color: #f0dcf3; }
+.grimoire h1 { font-size: 24px; } .grimoire h2 { font-size: 20px; } .grimoire h3 { font-size: 17px; }
+.grimoire img { display: block; max-width: 100%; height: auto; margin: 12px auto; border-radius: 6px; }
+.grimoire a { color: #e3b1e0; }
+.grimoire blockquote { margin: 12px 0; padding: 4px 14px; border-left: 3px solid #bd83bd; color: #dcc8e0; }
+.grimoire table { display: block; overflow-x: auto; border-collapse: collapse; margin: 12px 0; }
+.grimoire th, .grimoire td { border: 1px solid #4d3f58; padding: 6px 10px; vertical-align: top; }
+.grimoire th { background: #2f2639; }
+.grimoire hr { border: 0; border-top: 1px solid #4d3f58; margin: 20px 0; }
+
+/* Unfolded: shelf and grimoire side by side. */
+@media (min-width: 700px) {
+    .library { grid-template-columns: minmax(240px, 1fr) minmax(0, 2fr); }
+    .library.browsing .reader-pane, .library.reading .shelf-pane { display: block; }
+    .reader-bar .icon { display: none; }
+    .reader-pane { border-left: 1px solid #3a2f44; }
+    .reader-empty { text-align: center; margin-top: 30vh; }
 }

@@ -1,0 +1,24 @@
+@using Jen.App.Library
+
+<div class="shell">
+    <div class="screen">
+        @if (tab == Tab.Library)
+        {
+            <LibraryPage />
+        }
+        else
+        {
+            <Playground />
+        }
+    </div>
+    <nav class="tabs" aria-label="Sections">
+        <button class="@(tab == Tab.Playground ? "selected" : "")" @onclick="() => tab = Tab.Playground">Pocket Jen</button>
+        <button class="@(tab == Tab.Library ? "selected" : "")" @onclick="() => tab = Tab.Library">Library</button>
+    </nav>
+</div>
+
+@code {
+    private enum Tab { Playground, Library }
+
+    private Tab tab = Tab.Playground;
+}
