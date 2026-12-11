@@ -15,7 +15,7 @@ public sealed class App(PlaybackLifecycle lifecycle) : Application
         view.RootComponents.Add(new RootComponent
         {
             Selector = "#app",
-            ComponentType = typeof(Playground)
+            ComponentType = typeof(Shell)
         });
         var window = new Window(new ContentPage { Content = view });
         window.Activated += (_, _) => lifecycle.IsActive = true;

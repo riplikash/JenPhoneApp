@@ -17,6 +17,11 @@
     <!-- Remove this override when MAUI's transitive dependency includes the security fix. -->
     <PackageReference Include="Microsoft.Extensions.Validation" Version="10.0.16" />
     <ProjectReference Include="../Jen.Animation.Domain/Jen.Animation.Domain.csproj" />
+    <PackageReference Include="Xamarin.GooglePlayServices.Auth" Version="122.0.0.1" />
+    <!-- Play services auth raises AndroidX Fragment to 1.9.1; MAUI's Fragment.Ktx 1.8.x then duplicates FragmentKt. -->
+    <PackageReference Include="Xamarin.AndroidX.Fragment.Ktx" Version="1.9.1" />
     <ProjectReference Include="../Jen.Animation.Sprites/Jen.Animation.Sprites.csproj" />
+    <ProjectReference Include="../Jen.Library/Jen.Library.csproj" />
+    <ProjectReference Include="../Jen.Library.GoogleDrive/Jen.Library.GoogleDrive.csproj" />
   </ItemGroup>
 </Project>
