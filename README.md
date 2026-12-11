@@ -2,7 +2,7 @@
 
 A modular, character-driven AI platform for Android, initially targeting Galaxy Fold and Flip devices. Intelligent assistants, animated companions, immersive worlds and creative tools share portable character and knowledge data without depending on one another's implementations.
 
-**Status:** design baseline; first implementation milestone is the Animation Playground. No runnable app yet.
+**Status:** the Animation Playground builds as a signed Android debug APK and launches on Galaxy Z Fold5. Visual and playback testing is pending.
 
 Start with [AGENTS.md](AGENTS.md) and [Project State](docs/ProjectState.md).
 

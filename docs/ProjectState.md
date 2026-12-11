@@ -10,13 +10,15 @@ Active milestone: [01 — Animation Playground](milestones/01-AnimationPlaygroun
 - Recovered the owner-approved Pocket Jen atlas and verified its SHA-256 against [Assets.md](Assets.md). The source PNG is at `src/Jen.App/wwwroot/assets/pocket-jen/atlas.png`.
 - Installed .NET SDK and MAUI Android workload set 10.0.405, Android SDK API 36, and the JDK in an isolated Windows tool directory. All 16 animation and sprite unit tests passed.
 - Added the Android GitHub Actions workflow and recorded reproducible local commands in [Build.md](Build.md).
+- Published the Windows debug APK. Verified the Android debug signature, launchable activity, ARM64 support, and SHA-256 of the packaged atlas. The build succeeded from a short local source and NuGet path after Android packaging hit a Windows path-length error in the OneDrive checkout.
+- [GitHub Actions run 48842038661](https://github.com/riplikash/JenPhoneApp/actions/runs/48842038661) passed and uploaded [`pocket-jen-debug-apk`](https://github.com/riplikash/JenPhoneApp/actions/runs/48842038661/artifacts/16553558481).
+- Installed the local signed APK over USB on a Galaxy Z Fold5 (SM-F946U). ADB reported a successful cold launch of the main activity.
 
 ## Remaining
 
-- Finish local APK build and verify signing and atlas packaging.
-- Verify a GitHub Actions run uploads the signed APK.
-- Install on Galaxy Fold and Flip. Check the animation states, gaze, playback controls, lifecycle, and layout on both devices.
+- Check rendering, animation states, gaze, playback controls, lifecycle, and folded and unfolded layouts on the Fold. USB disconnected after launch, before visual checks.
+- Install and verify the playground on Galaxy Z Flip.
 
 ## Next action
 
-Complete APK verification, then test the playground on a physical phone. Keep the milestone focused on animation and rendering.
+Open Pocket Jen on the Fold and test the playground. Keep the milestone focused on animation and rendering.

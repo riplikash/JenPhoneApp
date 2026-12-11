@@ -18,4 +18,6 @@ dotnet publish src/Jen.App/Jen.App.csproj --configuration Debug "-p:AndroidSdkDi
 
 Install the resulting `*-Signed.apk` on a USB-debugging-enabled phone with `adb install -r <path-to-signed-apk>`. GitHub Actions also uploads the signed APK as `pocket-jen-debug-apk`. Extract the downloaded archive before installing.
 
+If Android packaging on Windows fails to open an AAR under a long path, build from a short local checkout and set `NUGET_PACKAGES` to a short local path.
+
 On the Galaxy Fold and Flip, check the nine states, sixteen gaze directions, speed, loop and reset. Check folded and unfolded layout, backgrounding and resume, and whether the stage holds consistent sprite proportions and alignment.
