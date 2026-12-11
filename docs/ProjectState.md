@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-11
 Active milestone: [01 — Animation Playground](milestones/01-AnimationPlayground.md)
-Phase: design baseline / ready to begin implementation.
+Phase: asset inspection / tooling blocked.
 
 ## Completed
 - Initial product vision, modular architecture and lightweight development approach agreed.
@@ -13,10 +13,11 @@ Phase: design baseline / ready to begin implementation.
 - Initial design documentation and agent instructions prepared for repository handoff.
 
 ## Next concrete action
-Retrieve original Pocket Jen asset binaries from the owner's Library (or obtain owner-provided originals if unavailable), inspect and prepare a runtime atlas/package. Then initialize the minimal C# Android solution and validate the mobile framework/renderer with the Animation Playground. Read AGENTS.md and the milestone first.
+Obtain the original transparent Pocket Jen v2 runtime atlas (1536 x 2288) from the pet-generation workspace or owner. Library previews were retrieved and inspected but are flattened RGB; use preview extraction only as a fallback. Establish a .NET 10 / Android SDK development environment, then initialize the minimal solution.
 
 ## Remaining
-- [ ] Retrieve/inspect sprite binaries and prepare runtime package.
+- [x] Retrieve and inspect Library preview binaries and metadata.
+- [ ] Obtain original transparent atlas and prepare runtime package.
 - [ ] Verify local .NET/Android SDK tooling; initialize solution.
 - [ ] Implement minimal animation domain/ports and focused playback tests.
 - [ ] Implement sprite adapter and playground UI.
@@ -24,7 +25,7 @@ Retrieve original Pocket Jen asset binaries from the owner's Library (or obtain 
 - [ ] Record visual feedback and next feature.
 
 ## Provisional / blockers
-MAUI Blazor Hybrid and SkiaSharp are candidates, not validated selections. Actual exported atlas dimensions/alpha/labels and preprocessing are unverified. Asset publication needs appropriate owner approval because the repo is public. No solution, app code, build, test execution or device deployment exists yet. No AI provider, backend, database or auth needed for this milestone.
+MAUI Blazor Hybrid and SkiaSharp are candidates, not validated selections. Preview dimensions and lack of alpha verified; actual runtime atlas remains unavailable. Current execution container has no dotnet on PATH and ANDROID_HOME is unset. Repository tree verified as documentation-only. No application implementation or tests performed. Asset publication needs appropriate owner approval because the repo is public. No solution, app code, build, test execution or device deployment exists yet. No AI provider, backend, database or auth needed for this milestone.
 
 ## Handoff
 Keep the project small and exploratory. Do not build future modules or comprehensive test infrastructure up front. Update this document at checkpoints and session end; verify actual repo state on resume.
