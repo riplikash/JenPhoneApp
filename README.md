@@ -11,5 +11,6 @@ Start with [AGENTS.md](AGENTS.md) and [Project State](docs/ProjectState.md).
 - [Roadmap](docs/Roadmap.md)
 - [Animation Playground](docs/milestones/01-AnimationPlayground.md)
 - [Assets](docs/Assets.md)
+- [Library](docs/Library.md)
 
 This is a personal exploratory project, not an enterprise delivery program. Keep it fun, readable and modular. Personal character data, private lore, credentials and account information do not belong in this public source repository.

@@ -14,10 +14,14 @@ Active milestone: [01 — Animation Playground](milestones/01-AnimationPlaygroun
 - [GitHub Actions run 48842038661](https://github.com/riplikash/JenPhoneApp/actions/runs/48842038661) passed and uploaded [`pocket-jen-debug-apk`](https://github.com/riplikash/JenPhoneApp/actions/runs/48842038661/artifacts/16553558481).
 - Installed the local signed APK over USB on a Galaxy Z Fold5 (SM-F946U). ADB reported a successful cold launch of the main activity.
 
+- Library first version on branch `claude/project-thread-pkydr4`: read-only browsing and reading of Google Docs grimoires from Drive, offline copies, and a sample shelf. See [Library.md](Library.md). The 44 library tests and 16 animation tests pass on .NET SDK 10.0.116 (Linux). The Android app build with the Play services auth package has not been verified yet.
+
 ## Remaining
 
 - Check rendering, animation states, gaze, playback controls, lifecycle, and folded and unfolded layouts on the Fold. USB disconnected after launch, before visual checks.
 - Install and verify the playground on Galaxy Z Flip.
+
+- Library: verify the Android build in CI, complete the Google Cloud setup in [Library.md](Library.md), then sign in on the Fold and read a grimoire.
 
 ## Next action
 
