@@ -1,0 +1,19 @@
+# Instructions for coding agents
+
+## Session continuity
+Read this file, docs/ProjectState.md and the active milestone before starting. Verify actual repository state; do not assume conversation memory or a previous agent's claims are accurate. Read relevant architecture and module documentation. Update ProjectState.md at meaningful checkpoints and before stopping, including completed work, blockers, verification actually performed and the next concrete action. Keep it concise; move durable design decisions into the appropriate docs. Never claim work or tests were completed without evidence.
+
+## Architecture
+- Modularity and readability are primary constraints. Use C#, Domain-Driven Design and Ports & Adapters, organized by bounded context.
+- Experiences (Assistant, Manor, Companions, Creative Studio, future modules) must not depend directly on each other's implementation. Share authoritative data through small public contracts.
+- Dependencies point inward. Consumers depend on ports, not concrete animation, model, speech or graphics providers. Compose implementations at the host boundary.
+- Modules own their state and persistence. No cross-module repository, DbContext, internal entity or table access. Avoid cycles and a catch-all shared domain/kernel.
+- Prefer straightforward domain services, constructor injection, explicit names and ordinary C#. No compulsory mediator, generic repository, universal framework or speculative abstraction.
+- Introduce boundaries and lightweight architecture checks as needed. Do not weaken existing checks or silently expand the dependency graph. Document proposed architectural changes before broad rewrites.
+- Keep changes local to the feature; do not refactor unrelated modules for convenience. Optional experiences should be removable; providers should be replaceable. Data-driven extension first, runtime executable plugins deferred.
+
+## Development
+This is a solo, AI-assisted exploratory project. Favor small working vertical slices, feel, learning and manual experimentation over process overhead. Use test-first development for meaningful deterministic behavior: establish expected behavior, demonstrate failure where practical, implement, then run relevant tests. Use AAA and Method_Condition_ExpectedResult naming; anonymous test data when useful, explicit values for behavior-driving inputs. Prefer simple xUnit tests; evaluate DapperAutoData only if useful. Add system/integration tests and reusable test infrastructure case by case. No mandatory coverage target, LLM output tests, image evaluation suites or elaborate multi-agent review. Visual work is judged by actual experience. Never fabricate test results or weaken assertions to pass. Technical spikes can be exploratory; document their outcomes. Keep CI simple.
+
+## Privacy
+Public repository: no secrets, private conversation history, personal lore or private assets without explicit approval. Keep adult-only content and minor accounts isolated in future features; no shared private memory or credentials. Do not implement deferred features simply because they appear in the vision.
