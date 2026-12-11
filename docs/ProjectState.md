@@ -2,31 +2,26 @@
 
 Last updated: 2026-12-11
 Active milestone: [01 — Animation Playground](milestones/01-AnimationPlayground.md)
-Phase: runtime atlas verified / tooling setup pending.
+Phase: initial implementation committed, build and binary upload pending.
 
 ## Completed
-- Initial product vision, modular architecture and lightweight development approach agreed.
-- C# primary language; DDD/Ports & Adapters foundational.
-- GitHub repository created and access verified.
-- Pocket Jen sprite sheets and metadata located in Library; metadata recorded in Assets.md.
-- First milestone defined, including upper-half character stage and lower-half controls.
-- Initial design documentation and agent instructions prepared for repository handoff.
+- Product vision, architecture and lightweight development approach recorded.
+- Owner-supplied Pocket Jen atlas structurally verified: 1536 x 2288 RGBA, 73 populated cells, expected row counts. Publication approved.
+- Initial Android-only .NET 10 solution authored: Jen.App, Jen.Animation.Domain, Jen.Animation.Sprites and Jen.Animation.Tests.
+- Deterministic playback, presentation port, external sprite manifest, cell resolution and focused xUnit cases authored.
+- MAUI Blazor Hybrid playground authored with clipped SVG atlas rendering, metadata-driven controls, timer disposal and provisional adaptive layout. See Build.md.
 
 ## Next concrete action
-Establish a .NET 10 / Android SDK development environment, then initialize the minimal solution. Use the owner-supplied transparent runtime atlas `9773.png` (verified against metadata; see Assets.md), with owner-approved sprite assets versioned in the repository.
+Commit the original atlas to src/Jen.App/wwwroot/assets/pocket-jen/atlas.png (owner upload 9773.png; checksum in Assets.md). Then on a .NET 10 / Android SDK development environment execute the test and build commands in Build.md, fix any issues, deploy to Fold.
 
 ## Remaining
-- [x] Retrieve and inspect Library preview binaries and metadata.
-- [x] Obtain and structurally verify owner-supplied transparent runtime atlas.
-- [ ] Commit runtime atlas and sanitized animation metadata for repeatable builds.
-- [ ] Verify local .NET/Android SDK tooling; initialize solution.
-- [ ] Implement minimal animation domain/ports and focused playback tests.
-- [ ] Implement sprite adapter and playground UI.
-- [ ] Build, run tests and deploy to Fold; verify Flip and adaptive layout.
+- [ ] Commit PNG binary (approved; connector accepts base64 but no container-to-connector binary transfer established).
+- [ ] Verify SDK/workload, run focused tests, build and deploy.
+- [ ] Verify actual rendering, all controls, lifecycle, Fold and Flip layout.
 - [ ] Record visual feedback and next feature.
 
 ## Provisional / blockers
-MAUI Blazor Hybrid and SkiaSharp are candidates, not validated selections. Owner-supplied runtime atlas matches the declared dimensions, alpha and all frame counts. Exact provenance/revision and visual playback are not yet verified. Current execution container has no dotnet on PATH and ANDROID_HOME is unset. Repository tree verified as documentation-only. No application implementation or tests performed. Owner approved publication of Jen's generated character artwork and sprite atlases; other private assets remain excluded. No solution, app code, build, test execution or device deployment exists yet. No AI provider, backend, database or auth needed for this milestone.
+No dotnet executable on PATH; ANDROID_HOME unset; direct GitHub network access failed DNS in execution container. Source authored through GitHub connector, not compiled. Tests authored but not executed; red/green unverified. No APK or device deployment. MAUI Blazor Hybrid with SVG rendering chosen for initial spike to minimize dependencies; not a final renderer decision. Asset provenance/revision and visual playback not independently verified. No backend, AI provider, database or auth needed.
 
 ## Handoff
-Keep the project small and exploratory. Do not build future modules or comprehensive test infrastructure up front. Update this document at checkpoints and session end; verify actual repo state on resume.
+Read AGENTS.md, milestone and relevant docs. Verify actual repo tree and build results. Keep the project small and exploratory.

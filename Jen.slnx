@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Jen.App/Jen.App.csproj" />
+    <Project Path="src/Jen.Animation.Domain/Jen.Animation.Domain.csproj" />
+    <Project Path="src/Jen.Animation.Sprites/Jen.Animation.Sprites.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Jen.Animation.Tests/Jen.Animation.Tests.csproj" />
+  </Folder>
+</Solution>

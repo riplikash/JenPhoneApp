@@ -1,0 +1,98 @@
+@implements IAsyncDisposable
+@inject IAnimationPresentation Presentation
+@inject PlaybackLifecycle Lifecycle
+
+<main class="playground">
+    <section class="stage" aria-label="Character stage">
+        <div class="stage-label">Pocket Jen <span>Animation playground</span></div>
+        <svg class="sprite" viewBox="@ViewBox" role="img" aria-label="Current character frame">
+            <image href="@Frame.ImagePath" width="@Frame.ImageWidth" height="@Frame.ImageHeight" />
+        </svg>
+        <div class="state-label">@(Player.Current.Gaze is decimal angle ? $"Gaze {angle}°" : Player.Definition.Find(Player.Current.ClipId).Label)</div>
+    </section>
+    <section class="controls" aria-label="Playback controls">
+        <h2>Animations</h2>
+        <div class="clips">
+            @foreach (var clip in Player.Definition.Clips)
+            {
+                <button class="@(Player.Current.Gaze is null && Player.Current.ClipId == clip.Id ? "selected" : "")"
+                    @onclick="() => Change(() => Player.Play(clip.Id))">@clip.Label</button>
+            }
+        </div>
+        <h2>Look direction</h2>
+        <div class="gazes">
+            @foreach (var direction in Player.Definition.GazeDirections)
+            {
+                <button class="@(Player.Current.Gaze == direction ? "selected" : "")"
+                    @onclick="() => Change(() => Player.Look(direction))">@direction°</button>
+            }
+        </div>
+        <div class="speed">
+            <label for="fps">Speed: @Player.FramesPerSecond FPS</label>
+            <input id="fps" type="range" min="1" max="24" value="@Player.FramesPerSecond"
+                @oninput="ChangeSpeed" />
+        </div>
+        <div class="actions">
+            <label><input type="checkbox" checked="@Player.Loops" @onchange="ChangeLoop" /> Loop</label>
+            <button @onclick="() => Change(Player.Reset)">Reset to idle</button>
+        </div>
+    </section>
+</main>
+
+@code {
+    private AnimationPlayer Player = default!;
+    private FramePresentation Frame => Presentation.Resolve(Player.Current);
+    private string ViewBox => FormattableString.Invariant($"{Frame.X} {Frame.Y} {Frame.Width} {Frame.Height}");
+    private readonly CancellationTokenSource cancellation = new();
+    private Task? playbackTask;
+    private long lastTick;
+
+    protected override void OnInitialized()
+    {
+        Player = new AnimationPlayer(Presentation.Definition);
+        lastTick = Stopwatch.GetTimestamp();
+        playbackTask = TickAsync(cancellation.Token);
+    }
+
+    private void Change(Action action)
+    {
+        action();
+        lastTick = Stopwatch.GetTimestamp();
+    }
+
+    private void ChangeSpeed(ChangeEventArgs args)
+    {
+        if (int.TryParse(args.Value?.ToString(), CultureInfo.InvariantCulture, out var fps))
+            Change(() => Player.SetSpeed(fps));
+    }
+
+    private void ChangeLoop(ChangeEventArgs args) => Change(() => Player.SetLoop(args.Value is true));
+
+    private async Task TickAsync(CancellationToken token)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(33));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(token))
+            {
+                await InvokeAsync(() =>
+                {
+                    var now = Stopwatch.GetTimestamp();
+                    var elapsed = Stopwatch.GetElapsedTime(lastTick, now);
+                    lastTick = now;
+                    if (!token.IsCancellationRequested && Lifecycle.IsActive &&
+                        Player.Advance(elapsed > TimeSpan.FromMilliseconds(250) ? TimeSpan.Zero : elapsed))
+                        StateHasChanged();
+                });
+            }
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        cancellation.Cancel();
+        if (playbackTask is not null) await playbackTask;
+        cancellation.Dispose();
+    }
+}
