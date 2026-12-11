@@ -6,7 +6,12 @@
     <section class="stage" aria-label="Character stage">
         <div class="stage-label">Pocket Jen <span>Animation playground</span></div>
         <svg class="sprite" viewBox="@ViewBox" role="img" aria-label="Current character frame">
-            <image href="@Frame.ImagePath" width="@Frame.ImageWidth" height="@Frame.ImageHeight" />
+            <defs>
+                <clipPath id="frame-clip">
+                    <rect x="@Frame.X" y="@Frame.Y" width="@Frame.Width" height="@Frame.Height" />
+                </clipPath>
+            </defs>
+            <image href="@Frame.ImagePath" width="@Frame.ImageWidth" height="@Frame.ImageHeight" clip-path="url(#frame-clip)" />
         </svg>
         <div class="state-label">@(Player.Current.Gaze is decimal angle ? $"Gaze {angle}°" : Player.Definition.Find(Player.Current.ClipId).Label)</div>
     </section>
@@ -24,7 +29,7 @@
             @foreach (var direction in Player.Definition.GazeDirections)
             {
                 <button class="@(Player.Current.Gaze == direction ? "selected" : "")"
-                    @onclick="() => Change(() => Player.Look(direction))">@direction°</button>
+                    @onclick="() => Change(() => Player.Look(direction))">@(direction)°</button>
             }
         </div>
         <div class="speed">
