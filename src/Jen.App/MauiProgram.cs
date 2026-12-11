@@ -28,6 +28,7 @@ public static class MauiProgram
         services.AddSingleton(provider => new DriveGrimoireSource(
             new HttpClient { Timeout = TimeSpan.FromSeconds(90) },
             provider.GetRequiredService<IGoogleAccessTokenProvider>()));
+        services.AddSingleton<ILibraryConnection, DriveLibraryConnection>();
         services.AddSingleton<SampleGrimoireSource>();
         services.AddSingleton<IGrimoireSource, HostGrimoireSource>();
         services.AddSingleton<IGrimoireCache>(_ =>

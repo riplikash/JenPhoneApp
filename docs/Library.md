@@ -2,6 +2,16 @@
 
 The Library lets the owner browse and read grimoires that live as Google Docs in Google Drive. It is read-only: editing stays in Google Docs.
 
+## Modules
+
+| Project | Role | Depends on |
+|---|---|---|
+| `Jen.Library` | Library bounded context: shelves, grimoires, offline copies, rendering, and the ports `IGrimoireSource`, `IGrimoireCache` and `ILibraryConnection` | Markdig only |
+| `Jen.Library.GoogleDrive` | Drive adapter implementing `IGrimoireSource` and `ILibraryConnection`; defines `IGoogleAccessTokenProvider` | `Jen.Library` |
+| `Jen.App` | Host: Library screen, sample shelf, Android Google authorization, composition in `MauiProgram` | both, plus the animation modules |
+
+The Library screen depends only on `Jen.Library` ports. The Library and Animation modules do not reference each other. `ModuleBoundaryTests` checks the library assemblies' references. Rendering Markdown lives in `Jen.Library` for now because it is pure and small; move it out if a second renderer appears.
+
 ## How it works
 
 - `Jen.Library` owns shelves, grimoires, offline copies and rendering. `LibraryShelves` lists a shelf or opens a grimoire from an `IGrimoireSource`. It saves each result through `IGrimoireCache`, and it falls back to the saved copy when the source is unreachable or signed out. A grimoire is downloaded again only when Drive reports a newer edit than the saved copy.

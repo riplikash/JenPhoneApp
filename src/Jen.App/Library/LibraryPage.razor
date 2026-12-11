@@ -1,8 +1,6 @@
 @using Jen.Library
-@using Jen.Library.GoogleDrive
 @inject LibraryShelves Shelves
-@inject DriveGrimoireSource Drive
-@inject IGoogleAccessTokenProvider Google
+@inject ILibraryConnection Connection
 @inject LibrarySettings Settings
 
 <main class="library @(reading is null ? "browsing" : "reading")">
@@ -129,7 +127,7 @@
         }
         await Guard(async () =>
         {
-            if (await Google.GetAccessTokenAsync(interactive) is null)
+            if (!await Connection.ConnectAsync(interactive))
             {
                 stage = Stage.SignIn;
                 return;
@@ -140,7 +138,7 @@
 
     private Task SignInAsync() => Guard(async () =>
     {
-        if (await Google.GetAccessTokenAsync(interactive: true) is null)
+        if (!await Connection.ConnectAsync(interactive: true))
         {
             notice = "Sign-in was cancelled.";
             return;
@@ -156,7 +154,7 @@
 
     private async Task FindDefaultFolderCoreAsync()
     {
-        var folderId = await Drive.FindFolderAsync(LibrarySettings.DefaultFolderName);
+        var folderId = await Connection.FindShelfAsync(LibrarySettings.DefaultFolderName);
         if (folderId is null)
         {
             stage = Stage.Setup;
@@ -170,7 +168,7 @@
 
     private Task UseFolderLinkAsync() => Guard(async () =>
     {
-        if (!DriveFolderReference.TryParse(folderLink, out var folderId))
+        if (!Connection.TryReadShelfReference(folderLink, out var folderId))
         {
             notice = "That doesn't look like a Google Drive folder link.";
             return;
