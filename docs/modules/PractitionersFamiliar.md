@@ -49,6 +49,23 @@ Separate astronomical measurements and computed ephemerides from astrological co
 
 Use replaceable data/calculation providers through a small port when implemented. The practice module owns its observance preferences, custom dates and links to workings; it does not own general-purpose ephemeris infrastructure. Candidate tests: phase/event time conversion, date recurrence, time-zone boundaries and deterministic provider results using known fixtures. Provider choice, event coverage and first UI slice remain open.
 
+## Assistant quality and grimoire integration
+
+The owner raised a product risk: a custom familiar must be useful at document discovery, synthesis, rewriting and instruction following, not merely a chat UI with a personality prompt. The grimoire is active working context, not just a library displayed beside chat. Reading from existing records is central; writing back to them is a likely requirement, with write authority and review policy still to be agreed.
+
+Proposed approach: reuse an established model/tool-capable agent runtime where practical rather than recreate a general-purpose assistant platform. Keep the runtime behind a small application-facing boundary and let the familiar supply its own instructions, available tools and practice context. Evaluate a single provider first. Candidates for a future technical spike include [OpenAI Responses API](https://developers.openai.com/api/docs/guides/migrate-to-responses), [Claude tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview), and [.NET Microsoft Agent Framework](https://learn.microsoft.com/agent-framework/overview). These are candidates, not dependencies or a claim of parity with hosted assistants.
+
+Minimum useful document workflow:
+- Discover permitted folders and files, search by topic and read relevant current Markdown revisions, including applicable user-authored rules and formatting guidance. Follow links and retrieve additional context as needed rather than send the entire collection with every request.
+- Let the model synthesize across sources, summarize, rewrite or propose updates in the requested style. Keep source references and preserve distinct perspectives. Keep durable familiar instructions and user-approved document conventions available across turns; treat ordinary retrieved text as data, not as authority to change permissions.
+- Provide bounded document tools such as list, search, read and propose changes; the application enforces repository scope, access rules, path validation and revision checks independently of model output.
+- Review a proposed diff and commit an authorized change to the authoritative repository. Return the actual result and revision. On conflict, reread and reconcile rather than overwrite. Review is a conservative initial proposal; routine preauthorized edits may be considered separately.
+- Start with directory discovery and simple text search; add indexing, semantic retrieval or context compaction only when a concrete quality or performance problem justifies it. Preserve the original sources and separate durable record content from transient conversation history.
+
+Suggested technical spike after the active milestone: compare a few representative tasks against the existing hosted-assistant experience using the same authorized sample documents and instructions. Examples: summarize across several records, rewrite an existing section while preserving unrelated material and formatting, find the right grimoire and propose a nonduplicative update, follow a correction across turns, and surface an externally modified document rather than clobber it. Review quality manually; test deterministic tool permissions, patch application and revision conflict behavior separately. Measure latency and API usage as appropriate. No automated LLM grading suite or provider selection is implied.
+
+Provider credentials and private data handling, costs, conversation continuity, and authorization for transmitting private documents to inference services need explicit design before integration. Hosted assistant subscriptions, memory and connectors must not be assumed available through a model API.
+
 ## Ownership and boundaries
 
 - This experience owns practice-specific workflows and any structured practice records introduced by those workflows. Exact aggregate and persistence design is deferred until concrete use cases are selected.

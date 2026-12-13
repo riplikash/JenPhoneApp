@@ -26,6 +26,8 @@ Active milestone: [01 — Animation Playground](milestones/01-AnimationPlaygroun
 
 - Added the owner-requested celestial and magical calendar to the module draft and product vision, with proposed lunar/planetary events, portal dates, observances and practice links. Provider choice and UI scope remain open; documentation only, no new builds or tests.
 
+- Recorded the owner's concern about hosted-assistant quality and likely grimoire read/write needs. Added a proposed tool-enabled assistant approach and a small manual comparison spike to the module draft; no provider selected, no private records accessed, no implementation or new build/test verification.
+
 ## Remaining
 
 - Check rendering, animation states, gaze, playback controls, lifecycle, and folded and unfolded layouts on the Fold. USB disconnected after launch, before visual checks.
