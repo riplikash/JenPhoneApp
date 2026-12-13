@@ -1,6 +1,10 @@
-# Practitioner's Familiar
+# Magical Workshop
 
 Status: discovery draft, 2026-12-13. Owner direction: reference-first, with integrated LLM functionality deferred. Not an implementation milestone.
+
+## Interface discovery scope
+
+Design Magical Workshop itself: its landing/dashboard, celestial calendar, tarot, sigils, rituals and other practice reference views. Main Hall, Library and Personal Study are outside this interface-design pass. The placement and detailed navigation of Personal Study are not decided here. Preserve history-based Back and shared knowledge access.
 
 ## Purpose
 
@@ -13,7 +17,7 @@ The long-term experience combines conversation with durable records and practica
 The owner intends to continue authoring, summarizing, rewriting and organizing the knowledge collection through existing Claude and ChatGPT assistants for now. The phone app initially consumes the same authoritative GitHub collection as a reference experience. It must remain useful without any model API, agent runtime, prompt infrastructure or conversation persistence.
 
 - Initial document integration is read-only. All knowledge-consuming experiences use the shared knowledge-access contract described in [Architecture](../Architecture.md#shared-knowledge-access); the initial provider synchronizes the authorized private Git collection into local app-private storage. External assistants and the owner remain responsible for writing and committing documents.
-- [Library](Library.md) is a separate root-level experience, not a child of Magical Study (Practitioner's Familiar). Opening Library or a Library document navigates out of Magical Study; Back retraces the actual route to the originating screen. Library is a general browse/read presentation of the shared collection, not its owner or a dependency of other reference views. Tarot, sigils, rituals and other experiences use the same public contract directly. Personal Study is the representative Library navigation workflow; Tarot does not require a Library link. Discover the source hierarchy in the provider; do not hardcode particular grimoire titles or require a wholesale reformat of the collection.
+- [Library](Library.md) is a separate root-level experience, not a child of Magical Workshop. Opening Library or a Library document navigates out of Magical Workshop; Back retraces the actual route to the originating screen. Library is a general browse/read presentation of the shared collection, not its owner or a dependency of other reference views. Tarot, sigils, rituals and other experiences use the same public contract directly. Personal Study is the representative Library navigation workflow, outside the present Workshop design scope; Tarot does not require a Library link. Discover the source hierarchy in the provider; do not hardcode particular grimoire titles or require a wholesale reformat of the collection.
 - Present readable Markdown, including supported images, tables and internal document links; expose the source revision and refresh after external changes. Search and navigation should work without AI.
 - The calendar and reference views should work independently of inference. Related grimoire content can be reached through existing links or explicit associations; do not require automatic LLM interpretation or tagging.
 - The animated familiar can provide visual presence without requiring AI. Layout, navigation and specific animation behavior remain design candidates.
@@ -39,7 +43,7 @@ Reference-first scope is the owner direction; the views and ordering below remai
 | Tarot | Reference card meanings, spreads and existing readings. | Interactive spreads, reading capture, digital draws and interpretation. |
 | Sigils | View designs, images, symbolism, intent and revisions already recorded. | Design tools, generation and editing. |
 | Ritual and workings | Find instructions, correspondences and records of prior workings. | Guided preparation and recording. |
-| Personal Study and research | Read existing notes, research and cited sources; visit Library for general reference and return to the study screen. | Agent-assisted research and authoring. |
+| Study and research | Read relevant existing notes, research and cited sources. Personal Study is a separate design concern. | Agent-assisted research and authoring. |
 | Celestial and magical calendar | See lunar phases, planetary events, portal dates and relevant observances; open associated references. | Planning, reminders and familiar-assisted interpretation. |
 | Practice journal | Browse existing dated entries and linked material. | In-app capture, structured records and assisted analysis. |
 
@@ -91,7 +95,7 @@ Provider credentials and private data handling, costs, conversation continuity, 
 ## Candidate first vertical slice (reference-only)
 
 1. Configure the initial authorized read-only Git source and synchronize the collection into local storage through the shared knowledge capability.
-2. In the separate root-level Library, browse logical collections, search for a topic, read a Markdown grimoire and follow its document/asset links through the public read contract without direct Git or filesystem dependencies. Validate navigation to Library from Main Hall and, once Personal Study exists, return to that originating study screen via Back.
+2. In the separate root-level Library, browse logical collections, search for a topic, read a Markdown grimoire and follow its document/asset links through the public read contract without direct Git or filesystem dependencies. Validate navigation to Library from Main Hall and, once an originating experience exists, return to that screen via Back.
 3. Synchronize after a document is edited externally and display the new revision without reinstalling the app. Retain the last usable local collection if synchronization fails; allow local reference access without a network connection.
 
 Candidate acceptance: render real authorized Markdown and supported assets on the target devices; preserve navigation and document identity; make loading, errors, stale data and refresh outcomes visible; no write permissions required, no inference calls, no private records or credentials in public source or CI. Test deterministic logical reference resolution, search/navigation behavior, local reads and synchronization failure/refresh state as appropriate. Use synthetic fixtures for automated tests and manual review for presentation.
@@ -101,7 +105,7 @@ A subsequent candidate slice is the standalone celestial calendar with links to 
 ## Decisions still open
 
 - Whether Practitioner's Familiar fully replaces the Grimoire experience name or contains it as a sub-area.
-- Magical Study landing screen (daily overview or another practice activity); Library is a separate root-level destination, with history-based Back. Exact breadcrumb presentation remains open.
+- Magical Workshop landing screen (daily overview or another practice activity); Library is a separate root-level destination, with history-based Back. Exact breadcrumb presentation remains open.
 - Relative priority of tarot, sigil, ritual, journal, calendar and research workflows; the exact data and UI requirements of each.
 - Read-only authentication, Markdown rendering, local storage format and synchronization policy for the first release; later structured records, draft and approval workflows remain deferred.
 - Whether to support digital tarot draws, calendar reminders/export or ambient familiar presence; celestial data providers, event conventions and default observance sets are not yet selected.

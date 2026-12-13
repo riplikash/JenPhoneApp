@@ -4,12 +4,12 @@ Status: discovery draft, 2026-12-13. Root-level experience; not an activated imp
 
 ## Purpose
 
-A general-purpose reference experience for browsing, searching and reading the shared knowledge collection. Library is a peer of Magical Study (Practitioner's Familiar), Manor and other experiences, accessible directly from Main Hall. It does not own the knowledge collection or provide data access to other experiences.
+A general-purpose reference experience for browsing, searching and reading the shared knowledge collection. Library is a peer of Magical Workshop, Manor and other experiences, accessible directly from Main Hall. It does not own the knowledge collection or provide data access to other experiences.
 
 ## Navigation
 
 - Opening Library from any experience navigates to the same independent Library destination, optionally to a particular document or logical collection. Do not embed separate Library implementations in callers.
-- Back retraces actual navigation history. From Main Hall, Back returns to Main Hall. From Personal Study in Magical Study, Back returns to that study screen, preserving its prior context where practical. Navigating within Library adds ordinary history entries.
+- Back retraces actual navigation history. From Main Hall, Back returns to Main Hall. From Personal Study, Back returns to that study screen, preserving its prior context where practical. Navigating within Library adds ordinary history entries.
 - Breadcrumbs may expose the visited path rather than a static parent hierarchy. Simple Back is sufficient initially. The host owns cross-experience navigation; Library owns its presentation state. See [Architecture](../Architecture.md#experience-navigation).
 
 ## Initial scope

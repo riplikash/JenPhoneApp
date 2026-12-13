@@ -36,6 +36,8 @@ Active milestone: [01 — Animation Playground](milestones/01-AnimationPlaygroun
 
 - Refined the Library navigation example to Personal Study instead of Tarot; Tarot retains its specialized reference view over shared knowledge. Documentation only; no code or build/test changes.
 
+- Owner named the current magical-practice experience Magical Workshop. Interface discovery is scoped to that experience, not Main Hall, Personal Study or Library; their detailed layouts and Personal Study's placement are not decided here. Documentation only; no code or test changes.
+
 ## Remaining
 
 - Check rendering, animation states, gaze, playback controls, lifecycle, and folded and unfolded layouts on the Fold. USB disconnected after launch, before visual checks.
