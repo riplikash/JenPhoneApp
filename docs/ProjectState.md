@@ -24,6 +24,8 @@ Active milestone: [01 — Animation Playground](milestones/01-AnimationPlaygroun
 - Started [Practitioner's Familiar](modules/PractitionersFamiliar.md) as a discovery draft, carrying forward prior Grimoire workflows and marking proposed feature areas and unresolved decisions separately. Linked it from ProductVision.md. The active milestone and next device-testing action are unchanged.
 - Verified the app documentation and the configured private document repository's default-branch directory listing. No private record content was copied, no implementation was changed, and builds/tests were not rerun for this documentation-only work.
 
+- Added the owner-requested celestial and magical calendar to the module draft and product vision, with proposed lunar/planetary events, portal dates, observances and practice links. Provider choice and UI scope remain open; documentation only, no new builds or tests.
+
 ## Remaining
 
 - Check rendering, animation states, gaze, playback controls, lifecycle, and folded and unfolded layouts on the Fold. USB disconnected after launch, before visual checks.
