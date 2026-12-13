@@ -8,6 +8,9 @@ Host owns composition, lifecycle, navigation and device adaptation, not domain b
 
 When persistence is introduced, each module owns schema/migrations/repositories and transactional boundaries. Shared physical database is acceptable, shared application-wide DbContext is not. No cross-module queries or foreign keys by default. Compose read models via contracts. Introduce reliability mechanisms only when needed.
 
+## External document source
+For the owner's personal knowledge collection, GitHub supersedes Google Drive as the authoritative document store. The private repository is identified in AGENTS.md. When document integration is introduced, keep GitHub access behind a consumer-defined port with an infrastructure adapter; repository, branch and credentials must be supplied through authorized configuration, not hardcoded in the app. Discover Markdown paths dynamically, track revisions, and preserve concurrent edits with conflict-aware writes. Do not silently overwrite or fall back to stale Drive copies. Keep private content and credentials out of public source, CI artifacts and logs. This decision does not add a dependency to the current animation milestone or mandate a particular GitHub client, caching strategy or branch workflow.
+
 ## Initial technology candidates
 .NET 10 LTS, MAUI Blazor Hybrid for Android host and rich application UI, native .NET Android integrations where required, SkiaSharp or canvas sprite rendering. These mobile/rendering selections are provisional until tested on physical devices, including fold/unfold, layout, transparency, animation alongside UI, lifecycle and battery/performance. Kotlin only if a specific native integration warrants it. ASP.NET Core, SQLite/PostgreSQL and external provider adapters are future candidates, not initial dependencies.
 

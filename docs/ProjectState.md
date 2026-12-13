@@ -1,6 +1,6 @@
 # Project state
 
-Last updated: 2026-12-11
+Last updated: 2026-12-13
 
 Active milestone: [01 — Animation Playground](milestones/01-AnimationPlayground.md)
 
@@ -13,6 +13,11 @@ Active milestone: [01 — Animation Playground](milestones/01-AnimationPlaygroun
 - Published the Windows debug APK. Verified the Android debug signature, launchable activity, ARM64 support, and SHA-256 of the packaged atlas. The build succeeded from a short local source and NuGet path after Android packaging hit a Windows path-length error in the OneDrive checkout.
 - [GitHub Actions run 48842038661](https://github.com/riplikash/JenPhoneApp/actions/runs/48842038661) passed and uploaded [`pocket-jen-debug-apk`](https://github.com/riplikash/JenPhoneApp/actions/runs/48842038661/artifacts/16553558481).
 - Installed the local signed APK over USB on a Galaxy Z Fold5 (SM-F946U). ADB reported a successful cold launch of the main activity.
+
+## Document source decision (2026-12-13)
+
+- The owner designated the private GitHub repository listed in AGENTS.md as the authoritative personal document source, replacing Google Drive for that collection. Verified repository discovery and root directory read access through the GitHub connection; write permissions are reported but no private-repository write was attempted.
+- Recorded the source convention and future adapter boundaries in AGENTS.md and Architecture.md. No application code, dependencies, credentials or private documents were changed or added. Build and tests were not rerun for this documentation-only change; the preceding verification remains historical.
 
 ## Remaining
 
