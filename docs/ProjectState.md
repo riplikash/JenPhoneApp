@@ -40,6 +40,8 @@ Active milestone: [01 — Animation Playground](milestones/01-AnimationPlaygroun
 
 - First Magical Workshop visual concepts received positive initial feedback. Recorded explicit owner requirement for runtime-animated Jen using existing sprite assets and playback capability; static mockups are not runtime art. Palette and layout remain proposals; no implementation or new build/test verification.
 
+- Refined Workshop character art direction: owner prefers the detailed close-up Jen from the concepts and identifies magical advisor as Jen's specific role. Runtime animation remains required; shared Pocket Jen artwork is no longer mandated, while shared playback remains preferred. Dedicated assets are not yet produced or approved for publication. Documentation only; active milestone unchanged, no new build/test verification.
+
 ## Remaining
 
 - Check rendering, animation states, gaze, playback controls, lifecycle, and folded and unfolded layouts on the Fold. USB disconnected after launch, before visual checks.
