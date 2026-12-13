@@ -1,33 +1,48 @@
 # Practitioner's Familiar
 
-Status: discovery draft, 2026-12-13. Not an implementation milestone.
+Status: discovery draft, 2026-12-13. Owner direction: reference-first, with integrated LLM functionality deferred. Not an implementation milestone.
 
 ## Purpose
 
 A dedicated experience for maintaining and developing a personal magical practice with a familiar as instructor, advisor, researcher and working assistant. The familiar's presence should make study and practice feel continuous, while the practitioner retains authorship, interpretive authority and control of their records.
 
-This is more than a general chat persona: the experience combines conversation with durable, structured records and practical workflows. It carries forward the previously discussed Grimoire experience under a broader provisional module name.
+The long-term experience combines conversation with durable records and practical workflows. The initial release is a useful standalone reference application, not a chatbot. It carries forward the previously discussed Grimoire experience under a broader provisional module name.
+
+## Delivery direction: reference first
+
+The owner intends to continue authoring, summarizing, rewriting and organizing the knowledge collection through existing Claude and ChatGPT assistants for now. The phone app initially consumes the same authoritative GitHub collection as a reference experience. It must remain useful without any model API, agent runtime, prompt infrastructure or conversation persistence.
+
+- Initial document integration is read-only, using authorized access to the private repository. External assistants and the owner remain responsible for writing and committing documents.
+- Discover the current branch and document hierarchy; do not hardcode particular grimoire titles or require a wholesale reformat of the collection.
+- Present readable Markdown, including supported images, tables and internal document links; expose the source revision and refresh after external changes. Search and navigation should work without AI.
+- The calendar and reference views should work independently of inference. Related grimoire content can be reached through existing links or explicit associations; do not require automatic LLM interpretation or tagging.
+- The animated familiar can provide visual presence without requiring AI. Layout, navigation and specific animation behavior remain design candidates.
+- The first release need not support document editing, chat, AI-generated summaries, embeddings, vector search, agent tool calling or new structured record persistence. Later direct editing and agent control are separate decisions.
+
+Build useful application behavior first. Expose small, ordinary application operations and contracts where the actual features warrant them. A future model can invoke those operations through an adapter; the UI and model must obey the same authorization and validation rules. Do not introduce an agent framework, tool registry or speculative abstraction in anticipation of that future.
 
 ## Established requirements and carried-forward workflows
 
-- Familiar-assisted instruction and discussion of tarot, ritual and magical theory; research with attributable sources, distinguishing historical traditions, interpretations and personal practice. Keep the familiar's conversational voice distinct from plain, usable deliverables.
-- Grimoire organization by subject. Discover existing records before creating new ones; maintain and revise the appropriate document rather than producing duplicates.
+- Future familiar-assisted instruction and discussion of tarot, ritual and magical theory; research with attributable sources, distinguishing historical traditions, interpretations and personal practice. Keep the familiar's conversational voice distinct from plain, usable deliverables.
+- Grimoire organization by subject. Discover existing records before creating new ones; maintain and revise the appropriate document rather than producing duplicates. For the first release these edits occur outside the app.
 - The configured authoritative personal-document repository is the source of truth for existing journals, grimoires and lore. Discover its Markdown structure dynamically; track revisions and reconcile concurrent changes. The former Drive backup workflow is superseded by the Git-backed source decision in Architecture.md.
 - Tarot reading records preserve date, recipient, question, spread, card and orientation at each position, clarifiers, interpretation and summary; preserve separately attributed interpretations where participants disagree. New spread definitions include positions and layout; later readings remain dated and linked to their spread.
 - A celestial and magical calendar covering lunar phases, portal dates and planetary events is an owner-requested feature area. Detailed event categories and presentation below are proposals.
 - Familiar identity and approved presentation assets are portable; animation and AI providers are replaceable, not part of the practice domain.
 
-## Candidate feature areas (proposed, not approved scope)
+## Candidate feature areas
 
-| Area | Proposed experience |
-| --- | --- |
-| Practice library | Browse and search grimoires, journals and relevant lore; open existing records and follow related entries. |
-| Tarot | Choose or define a spread, record physical or manually selected cards, discuss interpretations, review and save a reading. Digital draws, deck artwork and randomness rules remain separate design decisions. |
-| Sigils | Maintain designs, intent, symbolism, revisions and associated notes; use shared image capabilities when useful. |
-| Ritual and workings | Prepare a working, reference relevant material, record what was done and journal observations afterward. |
-| Study and research | Ask questions, compare traditions, attach citations, and turn research into a proposed grimoire update. |
-| Celestial and magical calendar | See lunar phases, planetary events, portal dates and relevant observances; explore their context with the familiar and connect them to practice. |
-| Practice journal | Capture observations, experiences and reflections; connect entries to workings, readings and references without silently changing their meaning. |
+Reference-first scope is the owner direction; the views and ordering below remain proposals.
+
+| Area | Reference-first experience | Later possibilities |
+| --- | --- | --- |
+| Practice library | Browse, search and read grimoires, journals and relevant lore; follow related entries. | In-app editing, agent-assisted discovery and synthesis. |
+| Tarot | Reference card meanings, spreads and existing readings. | Interactive spreads, reading capture, digital draws and interpretation. |
+| Sigils | View designs, images, symbolism, intent and revisions already recorded. | Design tools, generation and editing. |
+| Ritual and workings | Find instructions, correspondences and records of prior workings. | Guided preparation and recording. |
+| Study and research | Read existing notes, research and cited sources. | Agent-assisted research and authoring. |
+| Celestial and magical calendar | See lunar phases, planetary events, portal dates and relevant observances; open associated references. | Planning, reminders and familiar-assisted interpretation. |
+| Practice journal | Browse existing dated entries and linked material. | In-app capture, structured records and assisted analysis. |
 
 ## Celestial and magical calendar
 
@@ -41,7 +56,7 @@ Owner-requested capability: lunar phases, portal dates and planetary events. The
 
 ### Proposed experience
 
-A daily overview of current lunar and planetary conditions and notable observances, plus a browsable calendar with category filters and upcoming events. Selecting an event reveals its timing, source, relevant correspondences or interpretations and related grimoire material. The familiar can discuss the event in context, assist with planning a working, and link a reading or journal entry to it. Optional reminders and external calendar export are candidates, not implementation requirements.
+A daily overview of current lunar and planetary conditions and notable observances, plus a browsable calendar with category filters and upcoming events. Selecting an event reveals its timing, source, relevant correspondences or interpretations and related grimoire material. A later intelligent familiar could discuss the event in context, assist with planning a working, and link a reading or journal entry to it. Optional reminders and external calendar export are candidates, not implementation requirements.
 
 ### Accuracy and interpretation
 
@@ -49,9 +64,9 @@ Separate astronomical measurements and computed ephemerides from astrological co
 
 Use replaceable data/calculation providers through a small port when implemented. The practice module owns its observance preferences, custom dates and links to workings; it does not own general-purpose ephemeris infrastructure. Candidate tests: phase/event time conversion, date recurrence, time-zone boundaries and deterministic provider results using known fixtures. Provider choice, event coverage and first UI slice remain open.
 
-## Assistant quality and grimoire integration
+## Deferred: assistant quality and grimoire authoring
 
-The owner raised a product risk: a custom familiar must be useful at document discovery, synthesis, rewriting and instruction following, not merely a chat UI with a personality prompt. The grimoire is active working context, not just a library displayed beside chat. Reading from existing records is central; writing back to them is a likely requirement, with write authority and review policy still to be agreed.
+For a later intelligent release, the owner raised a product risk: a custom familiar must be useful at document discovery, synthesis, rewriting and instruction following, not merely a chat UI with a personality prompt. The grimoire is active working context, not just a library displayed beside chat. Reading from existing records is central; writing back to them is a likely requirement, with write authority and review policy still to be agreed.
 
 Proposed approach: reuse an established model/tool-capable agent runtime where practical rather than recreate a general-purpose assistant platform. Keep the runtime behind a small application-facing boundary and let the familiar supply its own instructions, available tools and practice context. Evaluate a single provider first. Candidates for a future technical spike include [OpenAI Responses API](https://developers.openai.com/api/docs/guides/migrate-to-responses), [Claude tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview), and [.NET Microsoft Agent Framework](https://learn.microsoft.com/agent-framework/overview). These are candidates, not dependencies or a claim of parity with hosted assistants.
 
@@ -62,7 +77,7 @@ Minimum useful document workflow:
 - Review a proposed diff and commit an authorized change to the authoritative repository. Return the actual result and revision. On conflict, reread and reconcile rather than overwrite. Review is a conservative initial proposal; routine preauthorized edits may be considered separately.
 - Start with directory discovery and simple text search; add indexing, semantic retrieval or context compaction only when a concrete quality or performance problem justifies it. Preserve the original sources and separate durable record content from transient conversation history.
 
-Suggested technical spike after the active milestone: compare a few representative tasks against the existing hosted-assistant experience using the same authorized sample documents and instructions. Examples: summarize across several records, rewrite an existing section while preserving unrelated material and formatting, find the right grimoire and propose a nonduplicative update, follow a correction across turns, and surface an externally modified document rather than clobber it. Review quality manually; test deterministic tool permissions, patch application and revision conflict behavior separately. Measure latency and API usage as appropriate. No automated LLM grading suite or provider selection is implied.
+Suggested technical spike after the reference application is working and the owner elects to pursue integrated intelligence: compare a few representative tasks against the existing hosted-assistant experience using the same authorized sample documents and instructions. Examples: summarize across several records, rewrite an existing section while preserving unrelated material and formatting, find the right grimoire and propose a nonduplicative update, follow a correction across turns, and surface an externally modified document rather than clobber it. Review quality manually; test deterministic tool permissions, patch application and revision conflict behavior separately. Measure latency and API usage as appropriate. No automated LLM grading suite or provider selection is implied.
 
 Provider credentials and private data handling, costs, conversation continuity, and authorization for transmitting private documents to inference services need explicit design before integration. Hosted assistant subscriptions, memory and connectors must not be assumed available through a model API.
 
@@ -74,24 +89,23 @@ Provider credentials and private data handling, costs, conversation continuity, 
 - Preserve distinctions among historical sources, authored lore, practitioner reports, interpretations and generated suggestions. Do not silently treat generated content as canon or established fact.
 - Keep private practice data, credentials, personal identifiers and record content out of public source and CI artifacts. Configure access at runtime. No new access permissions or external integrations are authorized by this draft.
 
-## Candidate first vertical slice (proposal)
+## Candidate first vertical slice (reference-only)
 
-1. Open the familiar experience and locate an existing grimoire or reading record.
-2. Read its current revision and use it as context in a practice conversation.
-3. Prepare a clearly attributable proposed addition or revision.
-4. Review the proposed changes and save to the authoritative source, with explicit conflict handling and a retrievable revision.
+1. Open the familiar experience and connect to an authorized read-only document source.
+2. Browse the repository hierarchy, search for a topic, open a Markdown grimoire and follow its internal links.
+3. Refresh after a document is edited externally and display the new revision without reinstalling the app.
 
-Candidate acceptance: existing content is not duplicated or overwritten blindly; the user can distinguish source material from generated suggestions; record changes are attributable and recoverable; no direct dependency on another experience; deterministic record validation and revision handling have focused tests when implemented. Manual experience review is sufficient for conversational behavior.
+Candidate acceptance: render real authorized Markdown and supported assets on the target devices; preserve navigation and document identity; make loading, errors, stale data and refresh outcomes visible; no write permissions required, no inference calls, no private records or credentials in public source or CI. Test deterministic path resolution, search/navigation behavior and refresh state as appropriate. Use synthetic fixtures for automated tests and manual review for presentation.
 
-The current animation milestone remains unchanged. The first practice slice and its timing are not yet selected.
+A subsequent candidate slice is the standalone celestial calendar with links to relevant reference material. Exact ordering, authentication method, cache/offline behavior and provider selection remain open. The current animation milestone remains unchanged; the reference slice is a proposal, not an activated milestone.
 
 ## Decisions still open
 
 - Whether Practitioner's Familiar fully replaces the Grimoire experience name or contains it as a sub-area.
-- Primary navigation and whether practice begins with conversation, a library, or a particular activity.
+- Primary navigation and whether the reference experience begins with a daily overview, library, or another activity.
 - Relative priority of tarot, sigil, ritual, journal, calendar and research workflows; the exact data and UI requirements of each.
-- How structured practice records map to existing Markdown, how drafts and approvals work, and whether any local/offline state is needed.
+- Read-only authentication, Markdown rendering and refresh/cache policy for the first release; later structured records, draft and approval workflows remain deferred.
 - Whether to support digital tarot draws, calendar reminders/export or ambient familiar presence; celestial data providers, event conventions and default observance sets are not yet selected.
-- Exact shared contracts and provider implementation choices, to be derived from the first selected use case.
+- Exact shared contracts and provider implementation choices, to be derived from the first selected use case; timing and scope of later LLM control are undecided.
 
 Related: [Product Vision](../ProductVision.md), [Architecture](../Architecture.md), [Roadmap](../Roadmap.md).

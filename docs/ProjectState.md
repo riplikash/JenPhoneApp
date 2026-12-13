@@ -28,6 +28,8 @@ Active milestone: [01 — Animation Playground](milestones/01-AnimationPlaygroun
 
 - Recorded the owner's concern about hosted-assistant quality and likely grimoire read/write needs. Added a proposed tool-enabled assistant approach and a small manual comparison spike to the module draft; no provider selected, no private records accessed, no implementation or new build/test verification.
 
+- Owner direction supersedes the initial agent-assisted slice: build a reference-first Practitioner's Familiar and keep writing in existing Claude/ChatGPT assistants. Updated module, vision and roadmap to prioritize read-only document access and standalone reference features before integrated LLM control. Proposed first slice is browse/search/read/refresh; no new milestone activated, no provider selected, no private records accessed, no code/build/test changes.
+
 ## Remaining
 
 - Check rendering, animation states, gaze, playback controls, lifecycle, and folded and unfolded layouts on the Fold. USB disconnected after launch, before visual checks.
