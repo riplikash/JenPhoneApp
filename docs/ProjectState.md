@@ -38,6 +38,8 @@ Active milestone: [01 — Animation Playground](milestones/01-AnimationPlaygroun
 
 - Owner named the current magical-practice experience Magical Workshop. Interface discovery is scoped to that experience, not Main Hall, Personal Study or Library; their detailed layouts and Personal Study's placement are not decided here. Documentation only; no code or test changes.
 
+- First Magical Workshop visual concepts received positive initial feedback. Recorded explicit owner requirement for runtime-animated Jen using existing sprite assets and playback capability; static mockups are not runtime art. Palette and layout remain proposals; no implementation or new build/test verification.
+
 ## Remaining
 
 - Check rendering, animation states, gaze, playback controls, lifecycle, and folded and unfolded layouts on the Fold. USB disconnected after launch, before visual checks.

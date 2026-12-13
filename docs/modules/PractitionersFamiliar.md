@@ -12,6 +12,10 @@ A dedicated experience for maintaining and developing a personal magical practic
 
 The long-term experience combines conversation with durable records and practical workflows. The initial release is a useful standalone reference application, not a chatbot. It carries forward the previously discussed Grimoire experience under a broader provisional module name.
 
+## Initial visual direction
+
+The owner responded positively to the first Workshop interface concept boards: warm grimoire-inspired and darker celestial variants, using walnut, parchment, midnight blue and antique brass. The dashboard combines a visible animated Jen with current celestial conditions and entry points to specialized practice tools; the calendar, tarot and sigil screens emphasize readable reference content. The boards are exploratory visual references, not final layouts, runtime character assets or verified astronomical data. No particular variant has been selected. Preserve readable, adaptive phone layouts and keep the animated sprite independent of decorative backgrounds.
+
 ## Delivery direction: reference first
 
 The owner intends to continue authoring, summarizing, rewriting and organizing the knowledge collection through existing Claude and ChatGPT assistants for now. The phone app initially consumes the same authoritative GitHub collection as a reference experience. It must remain useful without any model API, agent runtime, prompt infrastructure or conversation persistence.
@@ -20,7 +24,7 @@ The owner intends to continue authoring, summarizing, rewriting and organizing t
 - [Library](Library.md) is a separate root-level experience, not a child of Magical Workshop. Opening Library or a Library document navigates out of Magical Workshop; Back retraces the actual route to the originating screen. Library is a general browse/read presentation of the shared collection, not its owner or a dependency of other reference views. Tarot, sigils, rituals and other experiences use the same public contract directly. Personal Study is the representative Library navigation workflow, outside the present Workshop design scope; Tarot does not require a Library link. Discover the source hierarchy in the provider; do not hardcode particular grimoire titles or require a wholesale reformat of the collection.
 - Present readable Markdown, including supported images, tables and internal document links; expose the source revision and refresh after external changes. Search and navigation should work without AI.
 - The calendar and reference views should work independently of inference. Related grimoire content can be reached through existing links or explicit associations; do not require automatic LLM interpretation or tagging.
-- The animated familiar can provide visual presence without requiring AI. Layout, navigation and specific animation behavior remain design candidates.
+- Jen's sprite on the Workshop landing screen must be animated at runtime using the existing approved Pocket Jen atlas and shared animation playback/presentation capability, not baked into a static background or replaced by the character illustration in the concept boards. Animation does not require AI. Exact placement, scale, state selection and gestures remain design candidates.
 - The first release need not support document editing, chat, AI-generated summaries, embeddings, vector search, agent tool calling or new structured record persistence. Later direct editing and agent control are separate decisions.
 
 Build useful application behavior first. Expose small, ordinary application operations and contracts where the actual features warrant them. A future model can invoke those operations through an adapter; the UI and model must obey the same authorization and validation rules. Do not introduce an agent framework, tool registry or speculative abstraction in anticipation of that future.
