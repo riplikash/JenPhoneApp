@@ -12,8 +12,8 @@ The long-term experience combines conversation with durable records and practica
 
 The owner intends to continue authoring, summarizing, rewriting and organizing the knowledge collection through existing Claude and ChatGPT assistants for now. The phone app initially consumes the same authoritative GitHub collection as a reference experience. It must remain useful without any model API, agent runtime, prompt infrastructure or conversation persistence.
 
-- Initial document integration is read-only, using authorized access to the private repository. External assistants and the owner remain responsible for writing and committing documents.
-- Discover the current branch and document hierarchy; do not hardcode particular grimoire titles or require a wholesale reformat of the collection.
+- Initial document integration is read-only. All knowledge-consuming experiences use the shared knowledge-access contract described in [Architecture](../Architecture.md#shared-knowledge-access); the initial provider synchronizes the authorized private Git collection into local app-private storage. External assistants and the owner remain responsible for writing and committing documents.
+- The library is a general browse/read presentation of the shared collection, not its owner or a dependency of other reference views. Tarot, sigils, rituals and other experiences use the same public contract directly. Discover the source hierarchy in the provider; do not hardcode particular grimoire titles or require a wholesale reformat of the collection.
 - Present readable Markdown, including supported images, tables and internal document links; expose the source revision and refresh after external changes. Search and navigation should work without AI.
 - The calendar and reference views should work independently of inference. Related grimoire content can be reached through existing links or explicit associations; do not require automatic LLM interpretation or tagging.
 - The animated familiar can provide visual presence without requiring AI. Layout, navigation and specific animation behavior remain design candidates.
@@ -36,7 +36,7 @@ Reference-first scope is the owner direction; the views and ordering below remai
 
 | Area | Reference-first experience | Later possibilities |
 | --- | --- | --- |
-| Practice library | Browse, search and read grimoires, journals and relevant lore; follow related entries. | In-app editing, agent-assisted discovery and synthesis. |
+| Practice library | Thin general-purpose presentation of shared knowledge: browse, search, read and follow links. | In-app editing, agent-assisted discovery and synthesis. |
 | Tarot | Reference card meanings, spreads and existing readings. | Interactive spreads, reading capture, digital draws and interpretation. |
 | Sigils | View designs, images, symbolism, intent and revisions already recorded. | Design tools, generation and editing. |
 | Ritual and workings | Find instructions, correspondences and records of prior workings. | Guided preparation and recording. |
@@ -84,27 +84,27 @@ Provider credentials and private data handling, costs, conversation continuity, 
 ## Ownership and boundaries
 
 - This experience owns practice-specific workflows and any structured practice records introduced by those workflows. Exact aggregate and persistence design is deferred until concrete use cases are selected.
-- It consumes character identity, conversation/inference, animation, image assets, research and document capabilities through small contracts. No dependency on the Assistant, Manor or Creative Studio implementations. The host composes providers.
+- It consumes shared knowledge through its public read contract, and character identity, conversation/inference, animation, image assets and research capabilities through small contracts. No dependency on the Assistant, Manor or Creative Studio implementations. The host composes providers.
 - It does not own general character canon, model infrastructure, image-generation engines, or the external repository itself. Existing authoritative documents are not duplicated into an independent competing store.
 - Preserve distinctions among historical sources, authored lore, practitioner reports, interpretations and generated suggestions. Do not silently treat generated content as canon or established fact.
 - Keep private practice data, credentials, personal identifiers and record content out of public source and CI artifacts. Configure access at runtime. No new access permissions or external integrations are authorized by this draft.
 
 ## Candidate first vertical slice (reference-only)
 
-1. Open the familiar experience and connect to an authorized read-only document source.
-2. Browse the repository hierarchy, search for a topic, open a Markdown grimoire and follow its internal links.
-3. Refresh after a document is edited externally and display the new revision without reinstalling the app.
+1. Configure the initial authorized read-only Git source and synchronize the collection into local storage through the shared knowledge capability.
+2. Open the library, browse logical collections, search for a topic, read a Markdown grimoire and follow its document/asset links through the public read contract without direct Git or filesystem dependencies.
+3. Synchronize after a document is edited externally and display the new revision without reinstalling the app. Retain the last usable local collection if synchronization fails; allow local reference access without a network connection.
 
-Candidate acceptance: render real authorized Markdown and supported assets on the target devices; preserve navigation and document identity; make loading, errors, stale data and refresh outcomes visible; no write permissions required, no inference calls, no private records or credentials in public source or CI. Test deterministic path resolution, search/navigation behavior and refresh state as appropriate. Use synthetic fixtures for automated tests and manual review for presentation.
+Candidate acceptance: render real authorized Markdown and supported assets on the target devices; preserve navigation and document identity; make loading, errors, stale data and refresh outcomes visible; no write permissions required, no inference calls, no private records or credentials in public source or CI. Test deterministic logical reference resolution, search/navigation behavior, local reads and synchronization failure/refresh state as appropriate. Use synthetic fixtures for automated tests and manual review for presentation.
 
-A subsequent candidate slice is the standalone celestial calendar with links to relevant reference material. Exact ordering, authentication method, cache/offline behavior and provider selection remain open. The current animation milestone remains unchanged; the reference slice is a proposal, not an activated milestone.
+A subsequent candidate slice is the standalone celestial calendar with links to relevant reference material. Exact ordering, authentication method, local storage format, synchronization policy and celestial provider selection remain open. The current animation milestone remains unchanged; the reference slice is a proposal, not an activated milestone.
 
 ## Decisions still open
 
 - Whether Practitioner's Familiar fully replaces the Grimoire experience name or contains it as a sub-area.
 - Primary navigation and whether the reference experience begins with a daily overview, library, or another activity.
 - Relative priority of tarot, sigil, ritual, journal, calendar and research workflows; the exact data and UI requirements of each.
-- Read-only authentication, Markdown rendering and refresh/cache policy for the first release; later structured records, draft and approval workflows remain deferred.
+- Read-only authentication, Markdown rendering, local storage format and synchronization policy for the first release; later structured records, draft and approval workflows remain deferred.
 - Whether to support digital tarot draws, calendar reminders/export or ambient familiar presence; celestial data providers, event conventions and default observance sets are not yet selected.
 - Exact shared contracts and provider implementation choices, to be derived from the first selected use case; timing and scope of later LLM control are undecided.
 

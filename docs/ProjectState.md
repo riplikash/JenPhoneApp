@@ -30,6 +30,8 @@ Active milestone: [01 — Animation Playground](milestones/01-AnimationPlaygroun
 
 - Owner direction supersedes the initial agent-assisted slice: build a reference-first Practitioner's Familiar and keep writing in existing Claude/ChatGPT assistants. Updated module, vision and roadmap to prioritize read-only document access and standalone reference features before integrated LLM control. Proposed first slice is browse/search/read/refresh; no new milestone activated, no provider selected, no private records accessed, no code/build/test changes.
 
+- Recorded the owner's shared knowledge-access boundary: all reference consumers use one public read contract; initial Git synchronization and local storage are implementation details. The library is a thin consumer, not the knowledge owner. Updated architecture, module draft and roadmap; precise contract shape, storage and synchronization policies remain open. Documentation only; no implementation or build/test changes.
+
 ## Remaining
 
 - Check rendering, animation states, gaze, playback controls, lifecycle, and folded and unfolded layouts on the Fold. USB disconnected after launch, before visual checks.
