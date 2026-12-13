@@ -1,0 +1,258 @@
+{
+  "image": "face-expressions.png",
+  "frameWidth": 192,
+  "frameHeight": 208,
+  "columns": 3,
+  "rows": 4,
+  "anchor": {
+    "x": 0,
+    "y": 0
+  },
+  "coordinateSpace": {
+    "baseFrameWidth": 192,
+    "baseFrameHeight": 208,
+    "scaleOnBase": 1
+  },
+  "composite": "Crop the named 192x208 expression cell and draw it 1:1 at the body frame origin. If displaying larger, scale the composited sprite as one image.",
+  "expressions": {
+    "neutral": {
+      "x": 0,
+      "y": 0,
+      "width": 192,
+      "height": 208
+    },
+    "smile": {
+      "x": 192,
+      "y": 0,
+      "width": 192,
+      "height": 208
+    },
+    "crooked_grin": {
+      "x": 384,
+      "y": 0,
+      "width": 192,
+      "height": 208
+    },
+    "skeptical": {
+      "x": 0,
+      "y": 208,
+      "width": 192,
+      "height": 208
+    },
+    "focused": {
+      "x": 192,
+      "y": 208,
+      "width": 192,
+      "height": 208
+    },
+    "worried": {
+      "x": 384,
+      "y": 208,
+      "width": 192,
+      "height": 208
+    },
+    "surprised": {
+      "x": 0,
+      "y": 416,
+      "width": 192,
+      "height": 208
+    },
+    "laugh": {
+      "x": 192,
+      "y": 416,
+      "width": 192,
+      "height": 208
+    },
+    "blink": {
+      "x": 384,
+      "y": 416,
+      "width": 192,
+      "height": 208
+    },
+    "blink_partial": {
+      "x": 0,
+      "y": 624,
+      "width": 192,
+      "height": 208
+    },
+    "blink_near_closed": {
+      "x": 192,
+      "y": 624,
+      "width": 192,
+      "height": 208
+    },
+    "blink_closed": {
+      "x": 384,
+      "y": 624,
+      "width": 192,
+      "height": 208
+    }
+  },
+  "animations": {
+    "blink": {
+      "loop": false,
+      "returnTo": "smile",
+      "frames": [
+        {
+          "expression": "blink_partial",
+          "durationMs": 40
+        },
+        {
+          "expression": "blink_near_closed",
+          "durationMs": 30
+        },
+        {
+          "expression": "blink_closed",
+          "durationMs": 50
+        },
+        {
+          "expression": "blink_near_closed",
+          "durationMs": 30
+        },
+        {
+          "expression": "blink_partial",
+          "durationMs": 50
+        }
+      ],
+      "description": "Independent eyelid blink on the default direct-looking smile. The smile is held and body playback continues without a reset."
+    }
+  },
+  "defaultExpression": "smile",
+  "playbackTracks": {
+    "body": {
+      "asset": "body-breathing.png",
+      "cellWidth": 192,
+      "cellHeight": 208,
+      "columns": 6,
+      "rows": 3,
+      "animation": "breathe",
+      "cyclePeriodMs": 10000,
+      "reference": "start-to-start",
+      "clipDurationMs": 2200,
+      "restDurationMs": 7800,
+      "restFrame": 0,
+      "frames": [
+        {
+          "index": 0,
+          "durationMs": 180
+        },
+        {
+          "index": 1,
+          "durationMs": 190
+        },
+        {
+          "index": 2,
+          "durationMs": 190
+        },
+        {
+          "index": 3,
+          "durationMs": 70
+        },
+        {
+          "index": 4,
+          "durationMs": 70
+        },
+        {
+          "index": 5,
+          "durationMs": 80
+        },
+        {
+          "index": 6,
+          "durationMs": 70
+        },
+        {
+          "index": 7,
+          "durationMs": 70
+        },
+        {
+          "index": 8,
+          "durationMs": 80
+        },
+        {
+          "index": 9,
+          "durationMs": 90
+        },
+        {
+          "index": 10,
+          "durationMs": 90
+        },
+        {
+          "index": 11,
+          "durationMs": 100
+        },
+        {
+          "index": 12,
+          "durationMs": 90
+        },
+        {
+          "index": 13,
+          "durationMs": 90
+        },
+        {
+          "index": 14,
+          "durationMs": 100
+        },
+        {
+          "index": 15,
+          "durationMs": 210
+        },
+        {
+          "index": 16,
+          "durationMs": 210
+        },
+        {
+          "index": 17,
+          "durationMs": 220
+        }
+      ],
+      "description": "Relaxed inhale: shoulders roll gently back and chest opens, then settles on exhale. Elbows stay planted. No facial motion is baked in."
+    },
+    "face": {
+      "asset": "face-expressions.png",
+      "atlasMap": "animation-map.json",
+      "animation": "blink",
+      "durationMs": 200,
+      "trigger": "independent",
+      "returnTo": "smile",
+      "resetsBodyTrack": false,
+      "frames": [
+        {
+          "expression": "blink_partial",
+          "durationMs": 40
+        },
+        {
+          "expression": "blink_near_closed",
+          "durationMs": 30
+        },
+        {
+          "expression": "blink_closed",
+          "durationMs": 50
+        },
+        {
+          "expression": "blink_near_closed",
+          "durationMs": 30
+        },
+        {
+          "expression": "blink_partial",
+          "durationMs": 50
+        }
+      ],
+      "description": "Independent eyelid blink on the default direct-looking smile. The smile is held and body playback continues without a reset."
+    }
+  },
+  "schemaVersion": 1,
+  "expressionDescriptions": {
+    "neutral": "Attentive, closed lips",
+    "smile": "Warm, direct-looking resting smile",
+    "crooked_grin": "Playful asymmetric grin",
+    "skeptical": "Raised brow and narrowed eyes",
+    "focused": "Brows knit in concentration",
+    "worried": "Raised inner brows and slight frown",
+    "surprised": "Wide eyes and round mouth",
+    "laugh": "Open smile and smiling eyes",
+    "blink": "Closed-eye expression; use the blink track for idle playback",
+    "blink_partial": "Partially lowered lids over the resting smile",
+    "blink_near_closed": "Eyes almost closed over the resting smile",
+    "blink_closed": "Eyes fully closed with the resting smile held"
+  }
+}

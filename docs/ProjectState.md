@@ -50,6 +50,8 @@ Active milestone: [01 — Animation Playground](milestones/01-AnimationPlaygroun
 
 - Owner clarified that basic v1 still requires independent face, wing and tail animation. Superseded the full-frame-only direction in the art specification and agent instructions. A flattened six-frame idle/blink image was generated in the original design conversation, but is not an accepted layered runtime asset. Next art action: establish a clean layered base and verify simple compositing. No code/build/test changes.
 
+- Added the owner-approved [Workshop Jen animation pack](../assets/magical-workshop/jen/animations/README.md): transparent 18-frame body sheet, native-resolution face atlas, and independent timing map (10-second breath cadence, 200 ms blink). Verified cell dimensions, populated cells and asset byte hashes. No renderer integration, build, or on-device testing was performed; the Pocket Jen milestone is unchanged.
+
 ## Remaining
 
 - Check rendering, animation states, gaze, playback controls, lifecycle, and folded and unfolded layouts on the Fold. USB disconnected after launch, before visual checks.

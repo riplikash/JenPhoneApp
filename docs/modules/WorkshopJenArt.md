@@ -1,6 +1,10 @@
 # Workshop Jen: animation asset production
 
-Status: art discovery and asset-production handoff, 2026-12-13. Separate from the active Pocket Jen animation milestone. No production Workshop atlas exists yet.
+Status: owner-approved layered body and face asset handoff, 2026-12-13. Separate from the active Pocket Jen animation milestone. Runtime integration, wings, and tail are still pending.
+
+## Current animation assets
+
+See the [Jen animations folder](../../assets/magical-workshop/jen/animations/README.md) and its [machine-readable animation map](../../assets/magical-workshop/jen/animations/animation-map.json). The body and face use matching 192 × 208 cells. Use the direct-looking smile by default; sample the 10-second body cadence and the independent 200 ms blink on separate clocks. The files are approved for this public repository; the private reference portraits and mockups remain excluded.
 
 ## Art direction
 
@@ -39,4 +43,4 @@ Generate one plain sheet per asset family/sequence with equal cells, transparent
 
 Three attempts at sprite sheets in the design conversation produced decorative presentation boards rather than clean atlases. Each actual file was 1536 x 1024 RGBA; alpha extrema were (21,252), (30,252), and (1,252), respectively, with no fully transparent pixels. They contain labels, backgrounds and incompatible layout regions; do not crop them blindly or treat depicted frame counts as actual assets. Do not use them as source art for the next generation. Start from the original portraits and consult the saved UI concepts for framing; do not use the failed boards as image references.
 
-No assets from these failed attempts were committed. New runtime artwork remains subject to owner review and publication approval. The next art action is a clean base composition and separately aligned face, wing and tail assets; technical packing, metadata and integration can follow in Codex. Do not switch the active development milestone as part of this art task.
+No assets from these failed attempts were committed. New runtime artwork remains subject to owner review and publication approval. The accepted body and face sheets are linked above. Wings and tail assets, then integration and device review, remain separate next steps. Do not switch the active development milestone as part of this art task.
