@@ -6,6 +6,7 @@ Jen is a personal AI ecosystem combining intelligent assistants, animated compan
 - Assistant: streaming chat, files, voice, projects, tools, artifacts, research, agents and eventually scheduled work. Aim for useful ChatGPT/Claude capabilities rather than exhaustive parity.
 - Companions: expressive animated characters, idle presence, gestures, voice, relationships and optional initiative. Party members may be companions, agents or both. RPG-inspired HP/MP/stamina may represent real usage, premium inference and execution budgets; expose actual costs and avoid spending pressure.
 - Succubus Manor: persistent immersive setting inspired by character roleplay platforms. Rooms, inhabitants, lore, scenarios, narration, world state, exploration and branching. Distinguish canon from hypothetical scenes and do not silently promote generated events to canon. Other worlds should be portable packages, not hardcoded.
+- [Practitioner's Familiar](modules/PractitionersFamiliar.md) (discovery draft): magical study and practice with a familiar, including grimoire and journal workflows, research and tarot records. Additional practice-specific features are candidates, not committed scope.
 - Creative Studio: image generation/editing, character design, style and reference libraries, sigils, sprite production, world art, branching revision history. Generation is a capability usable by any experience, not a dependency on Studio. Preserve approved visual references independently of providers; later support bounded review/retry workflows if useful.
 
 ## Shared concepts

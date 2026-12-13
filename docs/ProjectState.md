@@ -19,6 +19,11 @@ Active milestone: [01 — Animation Playground](milestones/01-AnimationPlaygroun
 - The owner designated the private GitHub repository listed in AGENTS.md as the authoritative personal document source, replacing Google Drive for that collection. Verified repository discovery and root directory read access through the GitHub connection; write permissions are reported but no private-repository write was attempted.
 - Recorded the source convention and future adapter boundaries in AGENTS.md and Architecture.md. No application code, dependencies, credentials or private documents were changed or added. Build and tests were not rerun for this documentation-only change; the preceding verification remains historical.
 
+## Feature discovery (2026-12-13)
+
+- Started [Practitioner's Familiar](modules/PractitionersFamiliar.md) as a discovery draft, carrying forward prior Grimoire workflows and marking proposed feature areas and unresolved decisions separately. Linked it from ProductVision.md. The active milestone and next device-testing action are unchanged.
+- Verified the app documentation and the configured private document repository's default-branch directory listing. No private record content was copied, no implementation was changed, and builds/tests were not rerun for this documentation-only work.
+
 ## Remaining
 
 - Check rendering, animation states, gaze, playback controls, lifecycle, and folded and unfolded layouts on the Fold. USB disconnected after launch, before visual checks.
