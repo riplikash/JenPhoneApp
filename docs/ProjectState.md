@@ -48,6 +48,8 @@ Active milestone: [01 — Animation Playground](milestones/01-AnimationPlaygroun
 
 - Workshop idle art session: retrieved and visually inspected both original portraits, the combined reference, and folded/unfolded concepts from the private ChatGPT Library. Image-generation request with source file IDs did not start; the generator explicitly reported it could not see tool-retrieved results. Stopped rather than generate from text alone. Actual visual references need to be attached directly in the image-generation conversation before retrying. No sprite generated or published; no code/build/test changes.
 
+- Owner clarified that basic v1 still requires independent face, wing and tail animation. Superseded the full-frame-only direction in the art specification and agent instructions. A flattened six-frame idle/blink image was generated in the original design conversation, but is not an accepted layered runtime asset. Next art action: establish a clean layered base and verify simple compositing. No code/build/test changes.
+
 ## Remaining
 
 - Check rendering, animation states, gaze, playback controls, lifecycle, and folded and unfolded layouts on the Fold. USB disconnected after launch, before visual checks.

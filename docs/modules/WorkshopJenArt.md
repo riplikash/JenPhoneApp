@@ -6,7 +6,7 @@ Status: art discovery and asset-production handoff, 2026-12-13. Separate from th
 
 Jen is the dedicated magical advisor of the Workshop. Use the owner's preferred primary portrait for mature, warm, detailed character design and cozy workshop atmosphere; use the second portrait for clearer, simpler and more expressive eye, brow and mouth construction. Preserve red skin, dark wavy hair, golden eyes, curved horns, pointed ears, wings, tail and cream knit clothing. Use a seated upper-body/close-up presentation. This is not Pocket Jen's chibi artwork.
 
-The same upper-body character frames should serve folded portrait and unfolded wide layouts; independent facial layers are deferred. Maintain consistent head geometry, scale, lighting and attachment points; adapt composition and crop rather than stretching the character. Keep scenery, desk and foreground props separate from the character. Exact pose and rendering style need visual approval.
+The same layered character assets should serve folded portrait and unfolded wide layouts; the face, wings and tail must be independently animatable. Maintain consistent head geometry, scale, lighting and attachment points; adapt composition and crop rather than stretching the character. Keep scenery, desk and foreground props separate from the character. Exact pose and rendering style need visual approval.
 
 ## Visual references
 
@@ -22,13 +22,16 @@ UI concepts are visual references only; their invented energy meters, sample cel
 
 ## V1 animation production (owner-directed scope)
 
-Keep the initial set small, attractive and usable. One separate sprite sheet per animation sequence, full upper-body frames with facial expression included. Do not start with a separate face sheet, independently animated wings/tail, head-turn system, mouth phonemes, layered rigs or combinatorial compositing. Those ideas are deferred until the basic set is working.
+The owner clarified that simple v1 means a limited number of animation sequences, not abandoning independent facial, wing and tail animation. Use four character components: body/head/hair, face, wings and tail. Background and desk/foreground props remain separate. One sheet per animation series, not an omnibus board. Defer elaborate head turns, lip sync, skeletal rigs and large expression libraries.
 
-1. Start with the visually verified reference portraits and a clean seated, close-up base pose with the face readability of the second portrait. Produce the first actual idle/breathing sequence (suggested 6–8 frames, loop; blink may be included). Review identity, pose, framing and motion before moving to other sequences.
-2. Candidate subsequent sheets: reading (6–8 frames, loop), writing (6–8, loop), greeting (6–8, one-shot), resting/attentive (4–6, loop). Frame counts and precise motion are provisional. Generate and review individually, not as a combined artboard.
-3. All sequences use consistent character design, framing, camera angle, scale, lighting, anchor and frame dimensions. Same frames may be cropped/scaled for both folded and unfolded layouts. Keep decorative scenery separate. Use the existing playback capability when practical; no LLM required.
+Proposed minimal production order:
+1. Establish a clean seated base composition from the actual approved portraits. Define consistent frame bounds, attachment points and layer occlusion. Obtain separate base body/head/hair, wings and tail assets; the underlying facial area must support interchangeable expressions without double features or seams.
+2. Face: neutral/attentive, warm smile, thoughtful, and a simple open/half-closed/closed blink cycle. Use a fixed head orientation and align facial features precisely.
+3. Wings: one gentle flex or settling loop. Tail: one gentle sway loop. Keep attachment points fixed; additional gestures can follow later.
+4. Body: gentle breathing/idle loop; reading and writing are candidate subsequent sequences after compositing is proven. A small greeting gesture is optional. Exact frame counts, timing and layer masks are not locked.
+5. Preview all four layers together in both folded and unfolded layouts. Check that independent motion does not create seams, double features, drifting anchors or clipping. Reuse the existing playback capability where practical; no AI or full skeletal animation engine required.
 
-For a fresh image-generation thread, the first task is the actual idle animation art, not a planning board or elaborate asset system. If clean sheet generation fails, produce individual consistent frames and pack them later. Do not invent or silently change approved visual identity.
+Keep each sequence small (for example 3–6 unique frames initially). If generation cannot reliably isolate and align components, establish a single clean base first and derive separate component images using appropriate image editing. Do not mistake an illustrated reference board or flattened blink sequence for the layered runtime assets. No multilayer renderer has been implemented or tested.
 
 ## Deliverables and verification
 
@@ -36,4 +39,4 @@ Generate one plain sheet per asset family/sequence with equal cells, transparent
 
 Three attempts at sprite sheets in the design conversation produced decorative presentation boards rather than clean atlases. Each actual file was 1536 x 1024 RGBA; alpha extrema were (21,252), (30,252), and (1,252), respectively, with no fully transparent pixels. They contain labels, backgrounds and incompatible layout regions; do not crop them blindly or treat depicted frame counts as actual assets. Do not use them as source art for the next generation. Start from the original portraits and consult the saved UI concepts for framing; do not use the failed boards as image references.
 
-No assets from these failed attempts were committed. New runtime artwork remains subject to owner review and publication approval. The next conversation should focus on the first simple idle sheet and visual review; technical packing, metadata and integration can follow in Codex. Do not switch the active development milestone as part of this art task.
+No assets from these failed attempts were committed. New runtime artwork remains subject to owner review and publication approval. The next art action is a clean base composition and separately aligned face, wing and tail assets; technical packing, metadata and integration can follow in Codex. Do not switch the active development milestone as part of this art task.
