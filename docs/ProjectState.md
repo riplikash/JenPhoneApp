@@ -42,6 +42,8 @@ Active milestone: [01 — Animation Playground](milestones/01-AnimationPlaygroun
 
 - Refined Workshop character art direction: owner prefers the detailed close-up Jen from the concepts and identifies magical advisor as Jen's specific role. Runtime animation remains required; shared Pocket Jen artwork is no longer mandated, while shared playback remains preferred. Dedicated assets are not yet produced or approved for publication. Documentation only; active milestone unchanged, no new build/test verification.
 
+- Prepared [Workshop Jen art handoff](modules/WorkshopJenArt.md) for a separate image-generation conversation. Saved four exact reference images in the owner's private ChatGPT Library folder `Workshop Jen References`. Three generated sprite-board attempts were visually unsuitable for runtime and binary inspection found no fully transparent pixels. No production Workshop atlas, code or new build/test results; the next art action is to create and review a clean base pose and separate face sheet. Active Pocket Jen milestone unchanged.
+
 ## Remaining
 
 - Check rendering, animation states, gaze, playback controls, lifecycle, and folded and unfolded layouts on the Fold. USB disconnected after launch, before visual checks.

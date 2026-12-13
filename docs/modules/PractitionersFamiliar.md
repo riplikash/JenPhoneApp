@@ -16,6 +16,8 @@ The long-term experience combines conversation with durable records and practica
 
 The owner responded positively to the first Workshop interface concept boards: warm grimoire-inspired and darker celestial variants, using walnut, parchment, midnight blue and antique brass. The dashboard combines a visible animated Jen with current celestial conditions and entry points to specialized practice tools; the calendar, tarot and sigil screens emphasize readable reference content. The boards are exploratory visual references, not final layouts, runtime character assets or verified astronomical data. The owner particularly likes the more detailed close-up depiction of Jen in these concepts. Prefer a Workshop-specific, close-up animated manifestation of Jen as magical advisor rather than requiring the shared Pocket Jen artwork. This is the same character in a dedicated role, not a new generic or interchangeable advisor. No particular overall UI variant has been selected. Preserve readable, adaptive phone layouts and keep the animated sprite independent of decorative backgrounds.
 
+See [Workshop Jen art and animation handoff](WorkshopJenArt.md) for the selected visual references, proposed layered animation experiment, and runtime asset validation requirements.
+
 ## Delivery direction: reference first
 
 The owner intends to continue authoring, summarizing, rewriting and organizing the knowledge collection through existing Claude and ChatGPT assistants for now. The phone app initially consumes the same authoritative GitHub collection as a reference experience. It must remain useful without any model API, agent runtime, prompt infrastructure or conversation persistence.
