@@ -34,6 +34,8 @@ Active milestone: [01 — Animation Playground](milestones/01-AnimationPlaygroun
 
 - Clarified owner navigation direction: Library is a peer root-level experience, not part of Magical Study. Main Hall and cross-experience links enter the same Library; Back retraces actual visit history to the originating screen. Added Library discovery document and updated architecture, vision, Magical Study draft and roadmap. Conventional navigation stack/state restoration are proposals; no implementation or build/test changes.
 
+- Refined the Library navigation example to Personal Study instead of Tarot; Tarot retains its specialized reference view over shared knowledge. Documentation only; no code or build/test changes.
+
 ## Remaining
 
 - Check rendering, animation states, gaze, playback controls, lifecycle, and folded and unfolded layouts on the Fold. USB disconnected after launch, before visual checks.

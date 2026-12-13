@@ -9,14 +9,14 @@ A general-purpose reference experience for browsing, searching and reading the s
 ## Navigation
 
 - Opening Library from any experience navigates to the same independent Library destination, optionally to a particular document or logical collection. Do not embed separate Library implementations in callers.
-- Back retraces actual navigation history. From Main Hall, Back returns to Main Hall. From a Tarot screen in Magical Study, Back returns to that screen, preserving its prior context where practical. Navigating within Library adds ordinary history entries.
+- Back retraces actual navigation history. From Main Hall, Back returns to Main Hall. From Personal Study in Magical Study, Back returns to that study screen, preserving its prior context where practical. Navigating within Library adds ordinary history entries.
 - Breadcrumbs may expose the visited path rather than a static parent hierarchy. Simple Back is sufficient initially. The host owns cross-experience navigation; Library owns its presentation state. See [Architecture](../Architecture.md#experience-navigation).
 
 ## Initial scope
 
 Browse logical collections, search, render Markdown and supported assets, follow references and display freshness/availability through the shared knowledge read contract. The initial provider uses a synchronized local replica of the authorized Git collection; Library does not depend on Git, local storage or other experience implementations. No write, AI or agent runtime dependency. Authoring remains external initially.
 
-Specialized practice views (tarot, ritual, sigils, calendar, etc.) consume the same knowledge contract independently. They may link to Library when general reference reading is useful.
+Specialized practice views (tarot, ritual, sigils, calendar, etc.) consume the same knowledge contract independently. Personal Study is the representative entry point for consulting Library. Tarot uses its own specialized reference presentation through the shared knowledge contract; a Library link from Tarot is not a requirement.
 
 ## Candidate acceptance
 
