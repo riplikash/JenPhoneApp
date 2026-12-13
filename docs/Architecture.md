@@ -8,9 +8,17 @@ Host owns composition, lifecycle, navigation and device adaptation, not domain b
 
 When persistence is introduced, each module owns schema/migrations/repositories and transactional boundaries. Shared physical database is acceptable, shared application-wide DbContext is not. No cross-module queries or foreign keys by default. Compose read models via contracts. Introduce reliability mechanisms only when needed.
 
+## Experience navigation
+
+Owner decision: Main Hall is a root navigation destination, and Library is an independent root-level experience alongside Magical Study and other experiences. Entering Library from any experience leaves that experience's screen; Library is not a nested module or an embedded copy.
+
+Navigation history represents the actual route taken, not a fixed module hierarchy. Back retraces the previous visited location: Main Hall -> Library -> Back returns to Main Hall; Magical Study -> Tarot -> Library -> Back returns to Tarot. Links into particular Library documents follow the same convention. Breadcrumbs, if displayed, represent that history and allow retracing it. A simple Back control is sufficient initially; full breadcrumb presentation is optional.
+
+Host owns cross-experience navigation and history. Experiences request destinations using public navigation contracts or route identifiers, not references to each other's implementation. Preserve enough originating screen context to resume the previous activity (e.g., selected item, search or scroll position where practical). Proposed implementation: a conventional navigation stack, with each experience responsible for its own screen state; integrate Android Back with the same history rather than invent a second stack. Exact route/state representation, history persistence across app restarts and breadcrumb styling remain open. No navigation framework or new project is mandated.
+
 ## Shared knowledge access
 
-Owner decision: all experiences retrieving the shared reference/knowledge collection use one narrowly scoped public read contract. The library is a consumer and general-purpose presentation of that collection, not its owner or an intermediary that other experiences depend on. Tarot, sigils, rituals, journals, Manor and other experiences may build specialized views over the same knowledge. Keep their domain behavior and private module state within their own boundaries. This is not a universal repository for every application entity.
+Owner decision: all experiences retrieving the shared reference/knowledge collection use one narrowly scoped public read contract. The root-level [Library](modules/Library.md) is a consumer and general-purpose presentation of that collection, not its owner or an intermediary that other experiences depend on. Tarot, sigils, rituals, journals, Manor and other experiences may build specialized views over the same knowledge. Keep their domain behavior and private module state within their own boundaries. This is not a universal repository for every application entity.
 
 Initially, synchronize the authorized Git-backed document and asset collection to local app-private storage and serve queries from that local copy. Git transport, repository/branch selection, authentication, synchronization, physical file paths and storage technology are implementation details of the knowledge capability. A future cloud-backed or alternative local provider can implement the same public contract; consuming experiences must not reference GitHub clients, storage implementations or other modules' repositories.
 

@@ -3,10 +3,13 @@
 Jen is a personal AI ecosystem combining intelligent assistants, animated companions, immersive worlds and creative production. Character identity is independent of the model and visual renderer. The application should feel inhabited, not merely operated.
 
 ## Experiences
+Main Hall is the root navigation hub. Experiences are peer destinations, and cross-experience Back follows the user's actual navigation history rather than a fixed hierarchy.
+
+- [Library](modules/Library.md): root-level general reference experience over the shared knowledge collection; accessible from Main Hall and other experiences, with Back returning to the originating screen.
 - Assistant: streaming chat, files, voice, projects, tools, artifacts, research, agents and eventually scheduled work. Aim for useful ChatGPT/Claude capabilities rather than exhaustive parity.
 - Companions: expressive animated characters, idle presence, gestures, voice, relationships and optional initiative. Party members may be companions, agents or both. RPG-inspired HP/MP/stamina may represent real usage, premium inference and execution budgets; expose actual costs and avoid spending pressure.
 - Succubus Manor: persistent immersive setting inspired by character roleplay platforms. Rooms, inhabitants, lore, scenarios, narration, world state, exploration and branching. Distinguish canon from hypothetical scenes and do not silently promote generated events to canon. Other worlds should be portable packages, not hardcoded.
-- [Practitioner's Familiar](modules/PractitionersFamiliar.md) (discovery draft): reference-first magical practice experience with read-only grimoire and journal browsing, existing tarot and research records, and a celestial/magical calendar. Authoring remains in external assistants initially; integrated intelligence and document writes are deferred. Detailed reference views are discovery candidates.
+- [Practitioner's Familiar](modules/PractitionersFamiliar.md) (discovery draft): reference-first magical study and practice experience with specialized tarot, ritual, sigil, journal and research references and a celestial/magical calendar. General document browsing belongs to the independent Library. Authoring remains in external assistants initially; integrated intelligence and document writes are deferred. Detailed reference views are discovery candidates.
 - Creative Studio: image generation/editing, character design, style and reference libraries, sigils, sprite production, world art, branching revision history. Generation is a capability usable by any experience, not a dependency on Studio. Preserve approved visual references independently of providers; later support bounded review/retry workflows if useful.
 
 ## Shared concepts
