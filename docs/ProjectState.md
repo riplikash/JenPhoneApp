@@ -44,6 +44,8 @@ Active milestone: [01 — Animation Playground](milestones/01-AnimationPlaygroun
 
 - Prepared [Workshop Jen art handoff](modules/WorkshopJenArt.md) for a separate image-generation conversation. Saved four exact reference images in the owner's private ChatGPT Library folder `Workshop Jen References`. Three generated sprite-board attempts were visually unsuitable for runtime and binary inspection found no fully transparent pixels. No production Workshop atlas, code or new build/test results; the next art action is to create and review a clean base pose and separate face sheet. Active Pocket Jen milestone unchanged.
 
+- Corrected the Workshop art handoff after the owner reported a new conversation generated from scratch. Reopened and visually verified both saved source portraits; recovered and re-uploaded the original unfolded mockup after its previous Library entry failed retrieval. Saved and verified retrieval of a combined character-reference attachment. Updated art spec and agent instructions to require actual image references before generation and to supersede the layered experiment with simple v1 full-frame sheets, starting with idle. Cross-thread image-generator access is not verified; do not proceed without visible references. No usable sprites, code or build/test changes.
+
 ## Remaining
 
 - Check rendering, animation states, gaze, playback controls, lifecycle, and folded and unfolded layouts on the Fold. USB disconnected after launch, before visual checks.
