@@ -46,6 +46,8 @@ Active milestone: [01 — Animation Playground](milestones/01-AnimationPlaygroun
 
 - Corrected the Workshop art handoff after the owner reported a new conversation generated from scratch. Reopened and visually verified both saved source portraits; recovered and re-uploaded the original unfolded mockup after its previous Library entry failed retrieval. Saved and verified retrieval of a combined character-reference attachment. Updated art spec and agent instructions to require actual image references before generation and to supersede the layered experiment with simple v1 full-frame sheets, starting with idle. Cross-thread image-generator access is not verified; do not proceed without visible references. No usable sprites, code or build/test changes.
 
+- Workshop idle art session: retrieved and visually inspected both original portraits, the combined reference, and folded/unfolded concepts from the private ChatGPT Library. Image-generation request with source file IDs did not start; the generator explicitly reported it could not see tool-retrieved results. Stopped rather than generate from text alone. Actual visual references need to be attached directly in the image-generation conversation before retrying. No sprite generated or published; no code/build/test changes.
+
 ## Remaining
 
 - Check rendering, animation states, gaze, playback controls, lifecycle, and folded and unfolded layouts on the Fold. USB disconnected after launch, before visual checks.
