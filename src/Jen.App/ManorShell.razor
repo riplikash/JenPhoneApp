@@ -1,0 +1,213 @@
+@implements IDisposable
+@using Microsoft.Maui.ApplicationModel
+@using Microsoft.JSInterop
+@inject IJSRuntime JavaScript
+@using Jen.Assistant
+@inject IReadOnlyList<CompanionOption> Companions
+@inject StudyChats Chats
+
+<div class="manor-shell @(currentRoom == WorkshopRoom ? "in-workshop" : "")">
+    <span class="app-version" aria-label="App version @version">@version</span>
+    @if (currentRoom is null)
+    {
+        <main class="entry-hall">
+            <header class="hall-hero">
+                <h1 tabindex="-1" @ref="pageHeading">The Manor</h1>
+            </header>
+            <nav class="hall-rooms" aria-labelledby="hall-title">
+                <h2 id="hall-title">Entry Hall</h2>
+                <div class="room-doors">
+                    @foreach (var room in Rooms)
+                    {
+                        <button type="button" class="room-door @room.Style" @onclick="() => EnterRoom(room)">
+                            <span class="door-icon" aria-hidden="true"></span>
+                            <span class="door-copy">
+                                <span class="door-title">@room.Name</span>
+                                <span class="door-purpose">@room.Purpose</span>
+                                @if (room.PreviewDetails is not null)
+                                {
+                                    <span class="room-preview-label">Preview</span>
+                                }
+                            </span>
+                            <span class="door-arrow" aria-hidden="true">›</span>
+                        </button>
+                    }
+                </div>
+            </nav>
+        </main>
+    }
+    else
+    {
+        <header class="room-header">
+            <button type="button" class="rooms-trigger" aria-haspopup="dialog" aria-controls="room-switcher"
+                @onclick="OpenRoomSwitcherAsync">
+                Rooms <span aria-hidden="true">⌄</span>
+            </button>
+            <div class="room-heading">
+                <h1 tabindex="-1" @ref="pageHeading">@currentRoom.Name</h1>
+                <p>With @(currentRoom == WorkshopRoom ? "Jen" : SelectedCompanion.Name)</p>
+            </div>
+        </header>
+        <dialog id="room-switcher" class="room-switcher" aria-labelledby="room-switcher-title" @ref="roomSwitcher">
+            <header class="room-switcher-header">
+                <h2 id="room-switcher-title">Rooms</h2>
+                <form method="dialog">
+                    <button type="submit" autofocus>Close</button>
+                </form>
+            </header>
+            <nav class="room-switcher-list" aria-labelledby="room-switcher-title">
+                @foreach (var room in Rooms)
+                {
+                    <button type="button" class="room-choice @room.Style"
+                        aria-current="@(room == currentRoom ? "true" : null)"
+                        @onclick="() => ChooseDestinationAsync(room)">
+                        <span class="door-icon" aria-hidden="true"></span>
+                        <span class="door-copy">
+                            <span class="door-title">@room.Name</span>
+                            <span class="door-purpose">@room.Purpose</span>
+                        </span>
+                        @if (room == currentRoom)
+                        {
+                            <span class="current-room-label">Current</span>
+                        }
+                    </button>
+                }
+            </nav>
+            <button type="button" class="room-switcher-hall" @onclick="() => ChooseDestinationAsync(null)">
+                Return to Entry Hall
+            </button>
+        </dialog>
+        @if (currentRoom == WorkshopRoom)
+        {
+            <Workshop Rooms="OpenRoomSwitcherAsync" />
+        }
+        else if (currentRoom.PreviewDetails is { } details)
+        {
+            <main class="room-preview @currentRoom.Style">
+                <section class="preview-panel" aria-labelledby="preview-purpose">
+                    <span class="door-icon" aria-hidden="true"></span>
+                    <p class="room-preview-label">Room preview</p>
+                    <h2 id="preview-purpose">@currentRoom.Purpose</h2>
+                    <p>@details</p>
+                </section>
+            </main>
+        }
+    }
+    @if (changingRoomVisited)
+    {
+        <main class="changing-room" hidden="@(!InChangingRoom)" aria-label="Companion playground">
+            <Playground IsVisible="@InChangingRoom" @bind-Companion="SelectedCompanion" />
+        </main>
+    }
+    @if (studyVisited)
+    {
+        <Study IsVisible="@(currentRoom == StudyRoom)" Companion="@SelectedCompanion"
+            CompanionRestored="RestoreCompanion" />
+    }
+</div>
+
+@code {
+    private readonly string version = AppInfo.Current.VersionString;
+
+    private sealed record Room(string Name, string Purpose, string Style, string? PreviewDetails = null);
+
+    private static readonly Room ChangingRoom = new(
+        "The Changing Room", "Choose a companion personality and try animations", "changing");
+    private static readonly Room StudyRoom = new("The Study", "Start a conversation", "study");
+
+    private static readonly Room WorkshopRoom = new("Magical Workshop", "Practice references", "summoning");
+    private static readonly Room[] Rooms =
+    [
+        ChangingRoom,
+        StudyRoom,
+        WorkshopRoom,
+        new("The Library", "Research and sources", "library",
+            "Investigate a question with your companion, compare sources, and record what you find.")
+    ];
+
+    private Room? currentRoom;
+    private readonly Stack<Room?> history = new();
+    private RoomBackCallback back = default!;
+    private bool navigatingBack;
+    private bool changingRoomVisited;
+    private bool studyVisited;
+    private bool focusHeading;
+    private ElementReference pageHeading;
+    private ElementReference roomSwitcher;
+    private CompanionOption SelectedCompanion { get; set; } = default!;
+    private bool InChangingRoom => currentRoom == ChangingRoom;
+
+    protected override void OnInitialized()
+    {
+        back = new RoomBackCallback(() => _ = InvokeAsync(GoBackAsync));
+        back.Attach();
+        SelectedCompanion = Companions[0];
+        RestoreCompanion(Chats.Current.CompanionName);
+    }
+
+    private void RestoreCompanion(string? name)
+    {
+        if (Companions.FirstOrDefault(companion => companion.Name == name) is { } match)
+            SelectedCompanion = match;
+    }
+
+    private async Task OpenRoomSwitcherAsync() =>
+        await JavaScript.InvokeVoidAsync("manorRooms.open", roomSwitcher);
+
+    private async Task ChooseDestinationAsync(Room? room)
+    {
+        await JavaScript.InvokeVoidAsync("manorRooms.close", roomSwitcher);
+        if (room != currentRoom)
+            EnterRoom(room);
+    }
+
+    private void EnterRoom(Room? room)
+    {
+        if (room == currentRoom) return;
+        history.Push(currentRoom);
+        DisplayRoom(room);
+    }
+
+    private async Task GoBackAsync()
+    {
+        if (navigatingBack) return;
+        navigatingBack = true;
+        try
+        {
+            if (await JavaScript.InvokeAsync<bool>("manorRooms.dismissPanel")) return;
+            if (history.TryPop(out var previous))
+            {
+                DisplayRoom(previous);
+                StateHasChanged();
+            }
+        }
+        finally
+        {
+            navigatingBack = false;
+        }
+    }
+
+    public void Dispose()
+    {
+        back.Remove();
+        back.Dispose();
+    }
+
+    private void DisplayRoom(Room? room)
+    {
+        currentRoom = room;
+        back.Enabled = history.Count > 0;
+        changingRoomVisited |= InChangingRoom;
+        studyVisited |= room == StudyRoom;
+        focusHeading = true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (focusHeading)
+        {
+            focusHeading = false;
+            if (currentRoom != WorkshopRoom) await pageHeading.FocusAsync(preventScroll: true);
+        }
+    }
+}

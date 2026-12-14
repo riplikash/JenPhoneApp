@@ -1,0 +1,324 @@
+@using Jen.Workshop
+
+<section class="tarot-workspace" aria-labelledby="tarot-title" @ref="root">
+    <header class="tarot-header">
+        <h2 id="tarot-title">Tarot</h2>
+        <button type="button" data-workshop-back @onclick="Back">Back</button>
+    </header>
+    @if (BubbleCard is { } spoken)
+    {
+        <aside class="tarot-bubble" aria-label="Jen’s card description">
+            <div role="status">
+                <strong>Jen · @spoken.Title@(bubble?.Reversed == true ? " · Reversed" : "")</strong>
+                <p>@(bubble?.Reversed == true ? spoken.Reversed.Interpretation : spoken.Symbolism)</p>
+            </div>
+            <button type="button" aria-label="Dismiss Jen’s description" @onclick="() => bubble = null">×</button>
+        </aside>
+    }
+    <nav class="workshop-tabs" aria-label="Tarot">
+        <button type="button" aria-pressed="@Pressed(view == View.Cards)" @onclick="ShowCards">Cards</button>
+        <button type="button" aria-pressed="@Pressed(view is View.Spreads or View.Board && viewingSaved is null)" @onclick="ShowSpreads">Spreads</button>
+        <button type="button" aria-pressed="@Pressed(view == View.Saved || viewingSaved is not null)" @onclick="ShowSaved">Saved readings</button>
+    </nav>
+    @if (error is not null)
+    {
+        <p role="alert">@error</p>
+    }
+    @if (view == View.Cards)
+    {
+        @if (detailCard is { } card)
+        {
+            <WorkshopTarotCard @key="card" Card="card" Expanded="true" />
+        }
+        else if (category is { } group)
+        {
+            <h3>@group</h3>
+            <p>@Groups[group]</p>
+            <div class="tarot-deck" @ref="categoryGrid">
+                @foreach (var item in CardsIn(group))
+                {
+                    <button type="button" @onclick="() => OpenCard(item)">
+                        <img src="@Art(item.Id)" alt="" loading="lazy" />
+                        <span>@item.Title</span>
+                    </button>
+                }
+            </div>
+        }
+        else
+        {
+            @if (draft is not null)
+            {
+                <button type="button" class="tarot-resume" @onclick="Resume">Resume reading</button>
+            }
+            <div class="tarot-groups">
+                @foreach (var groupName in Groups.Keys)
+                {
+                    <button type="button" @onclick="() => SelectCategory(groupName)">@groupName</button>
+                }
+            </div>
+        }
+    }
+    else if (view == View.Spreads)
+    {
+        <h3>Choose a spread</h3>
+        <div class="tarot-spreads">
+            @foreach (var spread in TarotSpreads.All)
+            {
+                <button type="button" aria-pressed="@Pressed(template == spread)" @onclick="() => template = spread">
+                    <span class="tarot-preview @(spread.IsCircle ? "is-circle" : "is-row")" aria-hidden="true">
+                        @foreach (var station in spread.Stations)
+                        {
+                            <span style="@Coordinates(spread.IsCircle ? TarotLayout.Circle : TarotLayout.Row, station.Number)">@station.Number</span>
+                        }
+                    </span>
+                    @spread.Name
+                </button>
+            }
+        </div>
+        @if (template is { } chosen)
+        {
+            <p>@(chosen.Stations.All(station => station.Prompt.Length == 0)
+                ? "Read all three cards together against one question."
+                : string.Join(" · ", chosen.Stations.Select(station => station.Prompt)))</p>
+            <button type="button" @onclick="() => Start(chosen)">Start @chosen.Name</button>
+        }
+    }
+    else if (view == View.Saved)
+    {
+        @if (saved.Count == 0)
+        {
+            <p>No saved readings yet.</p>
+        }
+        <div class="tarot-groups">
+            @foreach (var reading in saved)
+            {
+                <button type="button" @onclick="() => OpenSaved(reading)">
+                    @(reading.Title.Length > 0 ? reading.Title : reading.SpreadName)
+                    <small>@reading.Date.ToLocalTime().ToString("MMM d, yyyy") · @reading.Question</small>
+                </button>
+            }
+        </div>
+    }
+    else if (Current is { } snapshot)
+    {
+        var editable = viewingSaved is null;
+        <div class="tarot-board-heading">
+            <h3>@(snapshot.Title.Length > 0 ? snapshot.Title : snapshot.SpreadName)</h3>
+            @if (editable)
+            {
+                <button type="button" @onclick="TogglePicker">@(picker ? "Close cards" : "Add cards")</button>
+                <button type="button" disabled="@(!draft!.CanUndo)" @onclick="Undo">Undo</button>
+            }
+        </div>
+        @if (editable)
+        {
+            <div class="tarot-setting">
+                <label>Reading question<input value="@snapshot.Question" @onchange='e => EditDetails(question: Value(e))' /></label>
+                @if (snapshot.Layout == TarotLayout.Circle && snapshot.SpreadId != "daily")
+                {
+                    <label>Laying order<select value="@snapshot.Order" @onchange="SetOrder">
+                        <option value="HeartOut">Heart out</option><option value="Rising">Rising</option><option value="Descending">Descending</option>
+                    </select></label>
+                }
+                else if (snapshot.Layout != TarotLayout.Circle)
+                {
+                    <label>Layout<select value="@snapshot.Layout" @onchange="SetLayout">
+                        <option value="Row">Row</option><option value="Loops">Three loops</option>
+                    </select></label>
+                }
+                else
+                {
+                    <p>Rising order</p>
+                }
+            </div>
+        }
+        else
+        {
+            <p>@snapshot.Date.ToLocalTime().ToString("MMM d, yyyy") · @snapshot.Question</p>
+        }
+        @if (editable && draft!.NextPosition is { } next)
+        {
+            <button type="button" class="tarot-next" @onclick="() => activeStation = next.Number">
+                <strong>Draw @(Array.IndexOf(draft.Sequence.ToArray(), next.Number) + 1) of @snapshot.Positions.Count · @StationLabel(next)</strong>
+                <span>@(next.Prompt.Length > 0 ? next.Prompt : snapshot.Question)</span>
+            </button>
+        }
+        @if (snapshot.Jumpers.Count > 0)
+        {
+            <div class="tarot-jumpers" aria-label="Jumpers read upright before the spread">
+                <strong>Jumpers</strong>
+                @foreach (var id in snapshot.Jumpers)
+                {
+                    <button type="button" @onclick="() => Speak(new(id))">@CardById(id)?.Title · Upright</button>
+                    @if (editable)
+                    {
+                        <button type="button" aria-label="@($"Remove {CardById(id)?.Title} jumper")" @onclick="() => RemoveJumper(id)">×</button>
+                    }
+                }
+            </div>
+        }
+        <div class="tarot-table @(picker ? "with-picker" : "")">
+            <div class="tarot-board @(snapshot.Layout == TarotLayout.Row ? "is-row" : "")" aria-label="Working circle spread board">
+                @foreach (var station in snapshot.Positions)
+                {
+                    <div class="tarot-station" style="@Coordinates(snapshot.Layout, station.Number)" @key="station.Number">
+                        <button type="button" class="tarot-spot @(draft?.NextPosition?.Number == station.Number && editable ? "is-next" : "")"
+                                data-target="@Target(station.Card is null && editable, station.Number)" data-move="@(station.Card is not null && editable ? station.Number : null)"
+                                aria-label="@SpotLabel(station)" @onclick="() => UseSpot(station, false)">
+                            @if (station.Card is { } placed)
+                            {
+                                <img src="@Art(placed.Id)" alt="" class="@(placed.Reversed ? "is-reversed" : "")" />
+                            }
+                            else
+                            {
+                                <span>@station.Number</span>
+                            }
+                        </button>
+                        <button type="button" class="tarot-station-label" @onclick="() => activeStation = station.Number">@StationLabel(station)</button>
+                    </div>
+                    @if (station.Card is not null && (station.Clarifier is not null || editable && clarifying == station.Number))
+                    {
+                        <div class="tarot-station tarot-clarifier" style="@Coordinates(snapshot.Layout, station.Number, outward: true)">
+                            <button type="button" class="tarot-spot" data-target="@Target(station.Clarifier is null && editable, station.Number, true)"
+                                    aria-label="@($"Clarifier for {StationLabel(station)}{CardLabel(station.Clarifier)}")" @onclick="() => UseSpot(station, true)">
+                                @if (station.Clarifier is { } clarifier)
+                                {
+                                    <img src="@Art(clarifier.Id)" alt="" class="@(clarifier.Reversed ? "is-reversed" : "")" />
+                                }
+                                else
+                                {
+                                    <span>+</span>
+                                }
+                            </button>
+                        </div>
+                    }
+                }
+            </div>
+            @if (editable && picker)
+            {
+                <div class="tarot-picker">
+                    <div class="tarot-picker-heading">
+                        @if (pickerGroup is not null)
+                        {
+                            <button type="button" @onclick="() => pickerGroup = null">All suits</button>
+                        }
+                        <strong>@(addingJumper ? "Choose an upright jumper" : pickerGroup ?? "Choose a suit")</strong>
+                        @if (!addingJumper)
+                        {
+                            <button type="button" @onclick="BeginJumper">Add jumper</button>
+                        }
+                        else
+                        {
+                            <button type="button" @onclick="() => addingJumper = false">Cancel jumper</button>
+                        }
+                    </div>
+                    @if (selectedCard is { } selection)
+                    {
+                        <p role="status">@CardById(selection)?.Title selected. Tap an open position.</p>
+                    }
+                    @if (pickerGroup is { } suit)
+                    {
+                        <div class="tarot-deck tarot-picker-cards">
+                            @foreach (var option in CardsIn(suit))
+                            {
+                                <button type="button" disabled="@(!draft!.IsAvailable(option.Id))"
+                                        aria-pressed="@Pressed(selectedCard == option.Id)" data-card="@(addingJumper ? null : option.Id)"
+                                        @onclick="() => SelectForBoard(option.Id)">
+                                    <img src="@Art(option.Id)" alt="" loading="lazy" draggable="false" /><span>@option.Title</span>
+                                </button>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="tarot-groups">
+                            @foreach (var suitName in Groups.Keys)
+                            {
+                                <button type="button" @onclick="() => pickerGroup = suitName">@suitName</button>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+        @if (snapshot.Positions.FirstOrDefault(position => position.Number == activeStation) is { } active)
+        {
+            <section class="tarot-setting tarot-position" @key="active.Number" aria-label="Position notes">
+                <h3>@StationLabel(active) · Position notes</h3>
+                <p>@(active.Guidance.Length > 0 ? active.Guidance : "Use the reading question to read the three cards together.")</p>
+                @if (editable)
+                {
+                    @if (active.Prompt.Length > 0 || active.Name.Length > 0)
+                    {
+                        <label>Draw prompt<input value="@active.Prompt" @onchange="e => EditPosition(active with { Prompt = Value(e) })" /></label>
+                    }
+                    <label>First impressions<textarea @onchange="e => EditPosition(active with { Notes = Value(e) })">@active.Notes</textarea></label>
+                    @if (active.Card is not null)
+                    {
+                        <p>@CardLabel(active.Card).TrimStart(' ', '·') </p>
+                        <div class="tarot-actions">
+                            <button type="button" @onclick="() => BeginMove(active.Number)">Move card</button>
+                            <button type="button" @onclick="() => Remove(active.Number, false)">Remove card</button>
+                            @if (active.Clarifier is null)
+                            {
+                                <button type="button" @onclick="() => BeginClarifier(active.Number)">Add clarifier</button>
+                            }
+                            else
+                            {
+                                <button type="button" @onclick="() => Remove(active.Number, true)">Remove clarifier</button>
+                            }
+                        </div>
+                        @if (active.Clarifier is { } extra)
+                        {
+                            <label>Clarifying question<input value="@extra.Question" @onchange="e => EditClarifier(active.Number, Value(e))" /></label>
+                        }
+                    }
+                }
+                else
+                {
+                    <p>@active.Prompt</p>
+                    <p>@active.Notes</p>
+                    @if (active.Clarifier is { } extra)
+                    {
+                        <p>@extra.Question</p>
+                    }
+                }
+            </section>
+        }
+        @if (moveFrom is not null)
+        {
+            <p role="status">Tap an empty position to move the card.</p>
+            <button type="button" @onclick="() => moveFrom = null">Cancel move</button>
+        }
+        @if (editable)
+        {
+            <details class="tarot-setting tarot-save">
+                <summary>Reading details</summary>
+                <label>Title<input value="@snapshot.Title" @onchange='e => EditDetails(title: Value(e))' /></label>
+                <label>Recipient<input value="@snapshot.Recipient" @onchange='e => EditDetails(recipient: Value(e))' /></label>
+                <label>Interpretation<textarea @onchange='e => EditDetails(interpretation: Value(e))'>@snapshot.Interpretation</textarea></label>
+                <label>Summary<textarea @onchange='e => EditDetails(summary: Value(e))'>@snapshot.Summary</textarea></label>
+            </details>
+            <div class="tarot-actions">
+                <button type="button" @onclick="Save">Save reading</button>
+                @if (confirmDiscard)
+                {
+                    <button type="button" @onclick="Discard">Discard draft permanently</button>
+                    <button type="button" @onclick="() => confirmDiscard = false">Keep draft</button>
+                }
+                else
+                {
+                    <button type="button" @onclick="() => confirmDiscard = true">Discard draft</button>
+                }
+            </div>
+        }
+        else
+        {
+            <dl>
+                <dt>Recipient</dt><dd>@snapshot.Recipient</dd>
+                <dt>Interpretation</dt><dd>@snapshot.Interpretation</dd>
+                <dt>Summary</dt><dd>@snapshot.Summary</dd>
+            </dl>
+        }
+    }
+</section>

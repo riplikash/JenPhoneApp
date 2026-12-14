@@ -1,0 +1,38 @@
+@using Jen.Workshop
+
+<details class="workshop-entry" open="@Expanded">
+    <summary>
+        <strong>@Card.Title</strong>
+        <span>@(reversed ? "Reversed · " : "")@Meaning.Keywords</span>
+    </summary>
+    <div class="workshop-tarot-card">
+        <img class="tarot-detail-art @(reversed ? "is-reversed" : "")" src="@($"assets/tarot/{Card.Id}.jpg")" alt="@Card.Title" />
+        <p class="workshop-tarot-meta">
+            @if (Card.Element is { } element)
+            {
+                <text>Minor Arcana · @Card.Group · @element</text>
+            }
+            else
+            {
+                <text>@Card.Group · @Card.Rank</text>
+            }
+        </p>
+        <div class="workshop-tabs" role="group" aria-label="@($"{Card.Title} orientation")">
+            <button type="button" aria-pressed="@(!reversed ? "true" : "false")" @onclick="() => reversed = false">Upright</button>
+            <button type="button" aria-pressed="@(reversed ? "true" : "false")" @onclick="() => reversed = true">Reversed</button>
+        </div>
+        <div aria-live="polite">
+            <p><strong>@Meaning.Keywords</strong></p>
+            <p>@Meaning.Interpretation</p>
+        </div>
+        <p><strong>Symbolism</strong><br />@Card.Symbolism</p>
+    </div>
+</details>
+
+@code {
+    [Parameter, EditorRequired] public TarotCard Card { get; set; } = default!;
+    [Parameter] public bool Expanded { get; set; }
+
+    private bool reversed;
+    private TarotMeaning Meaning => reversed ? Card.Reversed : Card.Upright;
+}

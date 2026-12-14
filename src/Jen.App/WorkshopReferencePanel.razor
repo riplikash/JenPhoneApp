@@ -1,0 +1,24 @@
+@using Jen.Workshop
+
+<div class="workshop-panel-body workshop-entries">
+    @foreach (var entry in ReferenceEntries)
+    {
+        <details @key="entry" class="workshop-entry">
+            <summary><strong>@entry.Title</strong><span>@entry.Summary</span></summary>
+            <p>@entry.Guidance</p>
+        </details>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public WorkshopTool Tool { get; set; }
+
+    private IReadOnlyList<ReferenceEntry> ReferenceEntries => Tool switch
+    {
+        WorkshopTool.Workings => WorkshopReference.Workings,
+        WorkshopTool.Sigils => WorkshopReference.Symbols,
+        WorkshopTool.Crafting => WorkshopReference.Preparations,
+        WorkshopTool.Practice => WorkshopReference.Practice,
+        _ => []
+    };
+}

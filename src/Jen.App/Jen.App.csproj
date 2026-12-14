@@ -4,13 +4,26 @@
     <OutputType>Exe</OutputType>
     <RootNamespace>Jen.App</RootNamespace>
     <UseMaui>true</UseMaui>
+    <RuntimeIdentifiers>android-arm64;android-x64</RuntimeIdentifiers>
     <SingleProject>true</SingleProject>
-    <ApplicationTitle>Pocket Jen</ApplicationTitle>
+    <ApplicationTitle>The Manor</ApplicationTitle>
     <ApplicationId>com.riplikash.jenphoneapp</ApplicationId>
-    <ApplicationDisplayVersion>0.1</ApplicationDisplayVersion>
-    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>0.0.12</ApplicationDisplayVersion>
+    <ApplicationVersion>13</ApplicationVersion>
     <SupportedOSPlatformVersion>24.0</SupportedOSPlatformVersion>
   </PropertyGroup>
+  <ItemGroup>
+    <Content Include="../../assets/magical-workshop/jen/animations/*.png;../../assets/magical-workshop/jen/animations/*.json" Link="wwwroot/assets/workshop/%(Filename)%(Extension)" />
+    <CompanionAtlas Include="wwwroot/assets/companions/*.png" />
+  </ItemGroup>
+  <Target Name="AddCompanionAtlasMetadata" BeforeTargets="GetAssemblyAttributes">
+    <ItemGroup>
+      <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute" Condition="'@(CompanionAtlas)' != ''">
+        <_Parameter1>CompanionAtlas</_Parameter1>
+        <_Parameter2>%(CompanionAtlas.Filename)%(CompanionAtlas.Extension)</_Parameter2>
+      </AssemblyAttribute>
+    </ItemGroup>
+  </Target>
   <ItemGroup>
     <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui" Version="$(MauiVersion)" />
@@ -18,5 +31,7 @@
     <PackageReference Include="Microsoft.Extensions.Validation" Version="10.0.16" />
     <ProjectReference Include="../Jen.Animation.Domain/Jen.Animation.Domain.csproj" />
     <ProjectReference Include="../Jen.Animation.Sprites/Jen.Animation.Sprites.csproj" />
+    <ProjectReference Include="../Jen.Assistant/Jen.Assistant.csproj" />
+    <ProjectReference Include="../Jen.Workshop/Jen.Workshop.csproj" />
   </ItemGroup>
 </Project>

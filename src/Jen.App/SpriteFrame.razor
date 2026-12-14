@@ -1,0 +1,10 @@
+<svg class="@CssClass" viewBox="@FormattableString.Invariant($"0 0 {Frame.Width} {Frame.Height}")" aria-hidden="true">
+    <svg width="@Frame.Width" height="@Frame.Height" overflow="hidden">
+        <image href="@Frame.ImagePath" x="@(-Frame.X)" y="@(-Frame.Y)" width="@Frame.ImageWidth" height="@Frame.ImageHeight" />
+    </svg>
+</svg>
+
+@code {
+    [Parameter, EditorRequired] public FramePresentation Frame { get; set; } = default!;
+    [Parameter, EditorRequired] public string CssClass { get; set; } = "";
+}

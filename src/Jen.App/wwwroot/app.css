@@ -1,15 +1,30 @@
 * { box-sizing: border-box; }
-:root { color-scheme: dark; font-family: system-ui, sans-serif; background: #201a26; color: #f4edf6; }
+:root { color-scheme: dark; font-family: system-ui, sans-serif; background: #1b211c; color: #f7edd9; }
 body { margin: 0; }
-.playground { height: 100dvh; display: grid; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
-.stage { position: relative; display: grid; place-items: center; overflow: hidden;
+.playground { height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+.stage { display: grid; grid-template-columns: minmax(0, 1fr) auto; overflow: hidden;
     background: radial-gradient(ellipse at 50% 70%, #5a3a50, #291e32 72%); }
+.character { position: relative; display: grid; place-items: center; min-height: 0; }
 .stage-label, .state-label { position: absolute; left: 16px; font-size: 14px; }
 .stage-label { top: 12px; font-weight: 650; }
 .stage-label span { display: block; color: #c8b4cc; font-weight: 400; font-size: 12px; }
 .state-label { bottom: 10px; color: #e6d4e9; }
 .sprite { height: 85%; width: 90%; overflow: hidden; }
+.companion-picker { align-self: center; display: grid; gap: 6px; max-height: 100%;
+    overflow-y: auto; padding: 6px 10px 6px 4px; }
+.companion-picker button { display: grid; place-items: center; width: 50px; height: 50px; padding: 3px; }
+.companion-picker button:focus-visible { outline: 2px solid #f4edf6; outline-offset: 1px; }
+.companion-icon { display: block; width: 100%; height: 100%; }
 .controls { min-height: 0; overflow-y: auto; padding: 12px 16px 20px; }
+.companion-personality { margin: 5px 0 16px; max-width: 55ch; }
+.companion-personality label { display: block; color: var(--hall-muted); font-weight: 650; }
+.companion-personality textarea {
+    display: block; width: 100%; margin: 8px 0; padding: 8px; resize: vertical;
+    border: 1px solid var(--hall-rule); border-radius: 6px; background: var(--hall-ground);
+    color: var(--hall-ink); font: inherit;
+}
+.companion-personality p { margin: 8px 0 0; color: var(--hall-muted); font-size: .85rem; }
+.companion-personality button:disabled { opacity: .55; }
 h2 { font-size: 14px; margin: 8px 0; color: #d8c5df; }
 .clips, .gazes { display: grid; gap: 6px; }
 .clips { grid-template-columns: repeat(3, minmax(0, 1fr)); }

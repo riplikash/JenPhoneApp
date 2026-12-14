@@ -12,7 +12,7 @@ public sealed class SpritePresentationTests
     [InlineData("review", 5, 960, 1664)]
     public void Resolve_AnimationFrame_ReturnsExpectedCell(string clip, int index, int x, int y)
     {
-        var provider = SpritePresentation.LoadPocketJen();
+        var provider = SpritePresentation.LoadStandardAtlas("assets/companions/Jen.png");
 
         var result = provider.Resolve(new AnimationFrame(clip, index));
 
@@ -27,7 +27,7 @@ public sealed class SpritePresentationTests
     [InlineData(337.5, 1344, 2080)]
     public void Resolve_Gaze_ReturnsExpectedCell(double angle, int x, int y)
     {
-        var provider = SpritePresentation.LoadPocketJen();
+        var provider = SpritePresentation.LoadStandardAtlas("assets/companions/Jen.png");
 
         var result = provider.Resolve(new AnimationFrame("idle", 0, (decimal)angle));
 
@@ -37,8 +37,27 @@ public sealed class SpritePresentationTests
     [Fact]
     public void Resolve_UnpopulatedCell_Throws()
     {
-        var provider = SpritePresentation.LoadPocketJen();
+        var provider = SpritePresentation.LoadStandardAtlas("assets/companions/Jen.png");
 
         Assert.Throws<ArgumentOutOfRangeException>(() => provider.Resolve(new AnimationFrame("idle", 6)));
+    }
+
+    [Theory]
+    [InlineData("Aytee.png")]
+    [InlineData("Dancer.png")]
+    [InlineData("Pixie.png")]
+    [InlineData("Jen.png")]
+    public void LoadStandardAtlas_CompanionImage_UsesItsOwnAtlasForIdleAndGaze(string fileName)
+    {
+        var imagePath = $"assets/companions/{fileName}";
+        var provider = SpritePresentation.LoadStandardAtlas(imagePath);
+        var player = new AnimationPlayer(provider.Definition);
+
+        var idle = provider.Resolve(player.Current);
+        player.Look(337.5m);
+        var gaze = provider.Resolve(player.Current);
+
+        Assert.Equal(new FramePresentation(imagePath, 1536, 2288, 0, 0, 192, 208), idle);
+        Assert.Equal(new FramePresentation(imagePath, 1536, 2288, 1344, 2080, 192, 208), gaze);
     }
 }

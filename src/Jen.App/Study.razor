@@ -1,0 +1,192 @@
+@using Jen.Assistant
+@using Microsoft.JSInterop
+@inject IJSRuntime JavaScript
+@inject HttpClient Http
+@inject StudyChats Chats
+@inject CompanionPersonalitySettings Personalities
+@inject StudyRelayConnection RelayConnection
+
+<main class="study-room study" hidden="@(!IsVisible)" aria-label="Study conversation">
+    <div class="study-toolbar">
+        <div class="study-presence">
+            @if (IsVisible)
+            {
+                <StudyCompanion @key="Companion" Companion="@Companion" ReplyClip="@ReplyClip" />
+            }
+            <div class="study-identity">
+                <strong>@Companion.Name</strong>
+                <span title="@(Conversation.Model ?? "Relay default")">@(Conversation.Model ?? "Relay default")</span>
+            </div>
+        </div>
+        <button type="button" aria-expanded="@(showChats ? "true" : "false")" aria-controls="@(showChats ? "study-chats" : null)"
+            disabled="@(findingRelay || Conversation.IsReplying)" @onclick="ToggleChats">Chats</button>
+        <button type="button" disabled="@(findingRelay || Conversation.IsReplying)" @onclick="NewChat">New chat</button>
+    </div>
+    @if (showChats)
+    {
+        <StudyChatMenu ActiveCompanion="@Companion.Name" ChatChanged="RestoreChatAsync" ModelChanged="StateHasChanged" />
+    }
+    else
+    {
+        <div class="study-transcript" @ref="transcript">
+            @if (Conversation.Messages.Count == 0)
+            {
+                <p class="study-empty">What would you like to work on?</p>
+            }
+            @foreach (var turn in Conversation.Messages)
+            {
+                <article class="study-message study-message-user">
+                    <h2>You</h2>
+                    <p>@turn.Prompt</p>
+                </article>
+                @if (turn.Reply.Length > 0 || turn.Status is not null)
+                {
+                    <article class="study-message">
+                        <h2>@turn.CompanionName</h2>
+                        @if (turn.Reply.Length > 0)
+                        {
+                            <p>@turn.Reply</p>
+                        }
+                        @if (turn.Status is not null)
+                        {
+                            <p class="study-status" role="status">@turn.Status</p>
+                        }
+                    </article>
+                }
+            }
+        </div>
+    }
+    <div class="study-footer" hidden="@showChats">
+        @if (Chats.StorageError is { } storageError)
+        {
+            <p class="study-status" role="status">@storageError</p>
+        }
+        @if (relayStatus is not null)
+        {
+            <p class="study-status" role="status">@relayStatus</p>
+        }
+        <form class="study-composer" @onsubmit="SendAsync" @onsubmit:preventDefault>
+            <label for="study-draft">Message</label>
+            <textarea id="study-draft" rows="2" maxlength="@StudyConversation.MessageLimit"
+                @bind="Draft" @bind:event="oninput" disabled="@findingRelay"></textarea>
+            @if (Conversation.IsReplying)
+            {
+                <button type="button" @onclick="Conversation.Stop">Stop</button>
+            }
+            else
+            {
+                <button type="submit" disabled="@(findingRelay || string.IsNullOrWhiteSpace(Draft))">Send</button>
+            }
+        </form>
+    </div>
+</main>
+
+@code {
+    [Parameter] public bool IsVisible { get; set; }
+    [Parameter, EditorRequired] public CompanionOption Companion { get; set; } = default!;
+    [Parameter] public EventCallback<string> CompanionRestored { get; set; }
+
+    private readonly Dictionary<Guid, string> drafts = [];
+    private string? relayStatus;
+    private bool findingRelay;
+    private ElementReference transcript;
+    private bool scrollRequested = true;
+    private bool showChats;
+    private StudyConversation Conversation => Chats.Current;
+
+    private string Draft
+    {
+        get => drafts.GetValueOrDefault(Conversation.Id, "");
+        set => drafts[Conversation.Id] = value;
+    }
+
+    private string? ReplyClip
+    {
+        get
+        {
+            if (!Conversation.IsReplying)
+                return null;
+
+            var turn = Conversation.Messages[^1];
+            return turn.CompanionName == Companion.Name
+                ? turn.Reply.Length == 0 ? "waiting" : "running"
+                : null;
+        }
+    }
+
+    private void ToggleChats()
+    {
+        if (showChats)
+            CloseChats();
+        else
+            showChats = true;
+    }
+
+    private void NewChat()
+    {
+        Chats.NewChat(Companion.Name);
+        CloseChats();
+    }
+
+    private async Task RestoreChatAsync()
+    {
+        if (Conversation.CompanionName is { } name)
+            await CompanionRestored.InvokeAsync(name);
+        CloseChats();
+    }
+
+    private void CloseChats()
+    {
+        showChats = false;
+        scrollRequested = true;
+
+        foreach (var id in drafts.Keys.Where(key => Chats.Chats.All(chat => chat.Id != key)).ToArray())
+            drafts.Remove(id);
+    }
+
+    private async Task SendAsync()
+    {
+        if (Conversation.IsReplying || findingRelay || string.IsNullOrWhiteSpace(Draft))
+            return;
+
+        var prompt = Draft;
+        var personality = Personalities.Get(Companion);
+        relayStatus = "Connecting to the PC relay…";
+        findingRelay = true;
+        Uri? relay;
+        try
+        {
+            relay = await RelayConnection.FindAsync();
+        }
+        finally
+        {
+            findingRelay = false;
+        }
+
+        if (relay is null)
+        {
+            relayStatus = "PC relay unavailable. Start the updated relay with --lan and connect to the same Wi-Fi.";
+            return;
+        }
+
+        relayStatus = null;
+        drafts.Remove(Conversation.Id);
+        scrollRequested = true;
+        var client = new StudyRelayClient(Http, relay);
+        await Chats.SendAsync(prompt, personality, CompanionRoom.Study, client, () =>
+        {
+            scrollRequested = true;
+            return InvokeAsync(StateHasChanged);
+        });
+        scrollRequested = true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (scrollRequested && IsVisible && !showChats)
+        {
+            scrollRequested = false;
+            await JavaScript.InvokeVoidAsync("studyTranscript.follow", transcript);
+        }
+    }
+}

@@ -6,16 +6,19 @@ namespace Jen.Animation.Sprites;
 public sealed class SpritePresentation : IAnimationPresentation
 {
     private readonly AtlasManifest atlas;
+    private readonly string imagePath;
     public AnimationDefinition Definition { get; }
 
-    public SpritePresentation(Stream manifest)
+    public SpritePresentation(Stream manifest, string imagePath)
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(imagePath);
+        this.imagePath = imagePath;
         atlas = JsonSerializer.Deserialize<AtlasManifest>(manifest,
             new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
             ?? throw new InvalidDataException("Missing atlas manifest.");
         if (atlas.Columns <= 0 || atlas.Rows <= 0 || atlas.CellWidth <= 0 ||
-            atlas.CellHeight <= 0 || string.IsNullOrWhiteSpace(atlas.ImagePath))
-            throw new InvalidDataException("Invalid atlas dimensions or path.");
+            atlas.CellHeight <= 0)
+            throw new InvalidDataException("Invalid atlas dimensions.");
         foreach (var clip in atlas.Clips)
             if (clip.Row < 0 || clip.Row >= atlas.Rows ||
                 clip.FrameCount <= 0 || clip.FrameCount > atlas.Columns)
@@ -29,12 +32,12 @@ public sealed class SpritePresentation : IAnimationPresentation
             atlas.IdleId, atlas.Gazes.Select(g => g.Direction));
     }
 
-    public static SpritePresentation LoadPocketJen()
+    public static SpritePresentation LoadStandardAtlas(string imagePath)
     {
         using var manifest = typeof(SpritePresentation).Assembly
-            .GetManifestResourceStream("pocket-jen.json")
-            ?? throw new InvalidDataException("Pocket Jen manifest missing.");
-        return new SpritePresentation(manifest);
+            .GetManifestResourceStream("standard-atlas.json")
+            ?? throw new InvalidDataException("Standard atlas manifest missing.");
+        return new SpritePresentation(manifest, imagePath);
     }
 
     public FramePresentation Resolve(AnimationFrame frame)
@@ -52,12 +55,12 @@ public sealed class SpritePresentation : IAnimationPresentation
                 throw new ArgumentOutOfRangeException(nameof(frame));
             (row, column) = (clip.Row, frame.Index);
         }
-        return new FramePresentation(atlas.ImagePath,
+        return new FramePresentation(imagePath,
             checked(atlas.Columns * atlas.CellWidth), checked(atlas.Rows * atlas.CellHeight),
             column * atlas.CellWidth, row * atlas.CellHeight, atlas.CellWidth, atlas.CellHeight);
     }
 
-    private sealed record AtlasManifest(string ImagePath, int Columns, int Rows,
+    private sealed record AtlasManifest(int Columns, int Rows,
         int CellWidth, int CellHeight, string IdleId, ClipRow[] Clips, GazeCell[] Gazes);
     private sealed record ClipRow(string Id, string Label, int Row, int FrameCount, bool Loops);
     private sealed record GazeCell(decimal Direction, int Row, int Column);

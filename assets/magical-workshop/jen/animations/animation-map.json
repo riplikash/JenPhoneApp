@@ -213,6 +213,7 @@
       "animation": "blink",
       "durationMs": 200,
       "trigger": "independent",
+      "cyclePeriodMs": 6000,
       "returnTo": "smile",
       "resetsBodyTrack": false,
       "frames": [

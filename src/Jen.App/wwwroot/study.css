@@ -1,0 +1,106 @@
+.study-room {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    min-height: 0;
+    flex: 1;
+    background: radial-gradient(ellipse at 50% 0, var(--room-tint), var(--hall-ground) 75%);
+}
+
+.study-room[hidden], .study-footer[hidden] { display: none; }
+
+.study-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px max(12px, calc((100% - 720px) / 2));
+    border-bottom: 1px solid var(--hall-rule);
+}
+
+.study-presence { display: flex; align-items: center; gap: 8px; margin-inline-end: auto; min-width: 0; }
+.study-companion-sprite { flex: none; height: clamp(42px, 10dvh, 80px); width: auto; }
+.study-identity { min-width: 0; }
+.study-identity strong, .study-identity span {
+    display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.study-identity span { color: var(--hall-muted); font-size: .8rem; }
+.study-toolbar button, .study-chat-panel button { border-color: var(--hall-rule); background: #345342; }
+.study-toolbar button { flex: none; white-space: nowrap; }
+.study-toolbar button:disabled, .study-chat-panel button:disabled { opacity: .55; }
+
+.study-chat-panel { overflow-y: auto; padding: 12px max(12px, calc((100% - 720px) / 2)); }
+.study-chat-panel h2 { color: var(--room-accent); }
+.study-chat-list { display: grid; gap: 6px; list-style: none; padding: 0; margin-block: 8px 18px; }
+.study-chat-list button {
+    display: grid; gap: 2px; min-width: 0; width: 100%;
+    text-align: start; padding: 8px 10px;
+}
+.study-chat-topic { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 650; }
+.study-chat-meta { color: var(--hall-muted); font-size: .8rem; overflow-wrap: anywhere; }
+.study-chat-list button[aria-current="true"] { border-color: var(--hall-brass); }
+.study-chat-panel fieldset { border: 1px solid var(--hall-rule); min-inline-size: 0; margin: 0; }
+.study-chat-setting { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 8px; margin: 6px 0; }
+.study-chat-setting label { grid-column: 1 / -1; }
+.study-chat-setting input {
+    width: 100%; min-width: 0; padding: 8px; border: 1px solid var(--hall-rule); border-radius: 6px;
+    background: var(--hall-ground); color: var(--hall-ink); font: inherit;
+}
+.study-chat-note, .study-status { color: var(--hall-muted); font-size: .85rem; }
+
+.study-transcript {
+    overflow-y: auto;
+    padding: 14px max(16px, calc((100% - 720px) / 2));
+}
+
+.study-empty {
+    margin-top: clamp(12px, 8vh, 60px);
+    text-align: center;
+    color: var(--hall-muted);
+    font: 400 1.45rem Georgia, serif;
+}
+
+.study-message {
+    max-width: 94%;
+    width: fit-content;
+    margin: 0 auto 10px 0;
+    padding: 10px 14px;
+    border: 1px solid var(--hall-rule);
+    border-radius: 8px;
+    background: #252a22;
+}
+
+.study-message-user { margin-inline: auto 0; background: #294638; }
+.study-message h2 { margin: 0 0 5px; color: var(--room-accent); font: 600 .8rem system-ui; }
+.study-message p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
+.study-message .study-status { margin-top: 5px; color: var(--hall-brass); }
+
+.study-footer {
+    padding: 8px max(12px, calc((100% - 720px) / 2)) max(8px, env(safe-area-inset-bottom));
+    background: #252a22;
+    border-top: 1px solid var(--hall-rule);
+}
+
+.study-footer summary { width: fit-content; padding: 6px 0; color: var(--room-accent); }
+.study-footer label { color: var(--hall-muted); font-size: .8rem; }
+.study-footer input, .study-footer textarea {
+    display: block;
+    width: 100%;
+    margin: 4px 0;
+    padding: 8px;
+    border: 1px solid var(--hall-rule);
+    border-radius: 6px;
+    background: var(--hall-ground);
+    color: var(--hall-ink);
+    font: inherit;
+}
+
+.study-composer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    column-gap: 8px;
+}
+
+.study-composer label { grid-column: 1 / -1; }
+.study-composer textarea { resize: none; }
+.study-composer button { margin-bottom: 4px; padding-inline: 14px; color: var(--hall-ink); background: #345342; }
+.study-composer button:disabled { opacity: .55; }
