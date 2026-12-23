@@ -1,6 +1,6 @@
 .workshop-dashboard.has-sigils { grid-template-columns: minmax(0, 1fr); }
 .sigil-navigator {
-    width: min(100%, 660px);
+    width: min(100%, 1100px);
     margin-inline: auto;
     min-width: 0;
     display: grid;
@@ -17,7 +17,7 @@
 .sigil-navigator button { min-height: 44px; border-radius: 8px; }
 .sigil-navigator button:disabled { opacity: .4; }
 .sigil-header button { flex: none; }
-.sigil-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.sigil-grid { display: grid; grid-template-columns: repeat(var(--sigil-columns, 2), minmax(0, 1fr)); gap: 8px; }
 .workshop .sigil-card {
     display: grid;
     align-content: start;
@@ -57,6 +57,8 @@
 .sigil-detail { display: grid; gap: 10px; }
 .sigil-large {
     display: block;
+    max-width: 900px;
+    margin-inline: auto;
     width: 100%;
     max-height: 76dvh;
     object-fit: contain;

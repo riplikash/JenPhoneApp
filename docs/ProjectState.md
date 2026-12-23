@@ -15,8 +15,8 @@ Tarot 0.0.12 (13) adds an offline reading workspace with an illustrated deck, th
 
 ## Sigil navigator (2026-12-23)
 
-- Owner requested paginated image cards, nine per page, with a large view on tap. Implemented an independent Workshop subview with 3×3 pagination, detail/back preserving the preceding page, and an app-private read-only collection import adapter. The user selects a ZIP of the private source; automatic Git sync/authentication is deferred. The app contains no personal sigils.
-- Platform-independent tests cover paging, selection, archive import and preservation of a prior snapshot when validation fails. CI verification is pending; this workspace has no local .NET SDK. Device testing remains open.
+- Owner requested paginated image cards and a large view on tap, then clarified page capacity should be dynamic rather than fixed at nine. Implemented an independent Workshop subview with viewport-responsive pagination, detail/back preserving the current card or page anchor through resizing, and an app-private read-only collection import adapter. The user selects a ZIP of the private source; automatic Git sync/authentication is deferred. The app contains no personal sigils.
+- Platform-independent tests cover responsive layout, paging, resizing, selection, archive import and preservation of a prior snapshot when validation fails. All three JavaScript layout tests passed locally using Node 24 with ESM enabled. Android/.NET CI verification is pending; this workspace has no local .NET SDK. Device testing remains open.
 
 Active milestone: [01 — Animation Playground](milestones/01-AnimationPlayground.md)
 
