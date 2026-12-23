@@ -1,0 +1,26 @@
+@inject OpenAiCredentials Credentials
+
+<button type="button" disabled="@editing" @onclick="ConfigureAsync">OpenAI key</button>
+@if (status is not null)
+{
+    <small role="status">@status</small>
+}
+
+@code {
+    private bool editing;
+    private string? status;
+
+    private async Task ConfigureAsync()
+    {
+        if (editing) return;
+        editing = true;
+        try
+        {
+            status = await Credentials.ConfigureAsync();
+        }
+        finally
+        {
+            editing = false;
+        }
+    }
+}

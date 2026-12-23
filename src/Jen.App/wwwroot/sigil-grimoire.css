@@ -1,0 +1,65 @@
+.sigil-grimoire {
+    display: grid;
+    gap: 0.85rem;
+    padding: 0.9rem;
+}
+
+.sigil-search {
+    display: grid;
+    gap: 0.35rem;
+}
+
+.sigil-search input, .sigil-grimoire button {
+    min-height: 44px;
+    font: inherit;
+    color: inherit;
+    border: 1px solid #8b7353;
+    border-radius: 0.55rem;
+    background: #302421;
+    padding: 0.45rem 0.75rem;
+}
+
+.sigil-search input::placeholder { color: #c1ac97; }
+.sigil-grimoire button:disabled { opacity: 0.5; }
+.sigil-import { justify-self: start; }
+
+.sigil-navigation {
+    display: grid;
+    grid-template-columns: 44px 1fr 44px;
+    align-items: center;
+    text-align: center;
+    gap: 0.5rem;
+}
+
+.sigil-card {
+    overflow: hidden;
+    border: 1px solid #795e47;
+    border-radius: 0.85rem;
+    background: #211918;
+    touch-action: pan-y pinch-zoom;
+}
+
+.sigil-card-content { animation: sigil-reveal 180ms ease-out; }
+.sigil-card img {
+    display: block;
+    width: 100%;
+    max-height: min(50vh, 34rem);
+    aspect-ratio: 4 / 3;
+    object-fit: contain;
+    background: #151010;
+}
+
+.sigil-details { padding: 0.9rem; overflow-wrap: anywhere; }
+.sigil-details h3 { margin: 0 0 0.4rem; }
+.sigil-details p { margin: 0.25rem 0; }
+.sigil-meta { color: #d6ba91; }
+.sigil-notes { white-space: pre-wrap; }
+.sigil-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.65rem 0 0; padding: 0; list-style: none; }
+
+@keyframes sigil-reveal {
+    from { opacity: 0.55; transform: scale(0.985); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sigil-card-content { animation: none; }
+}

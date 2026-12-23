@@ -10,6 +10,23 @@ public sealed record TarotSpread(
     TarotOrder Order = TarotOrder.HeartOut)
 {
     public bool IsCircle => Stations.Count == 7;
+    public string Description => Id switch
+    {
+        "circle" => "Explore one question from seven angles, from the heart of the matter to what keeps you grounded.",
+        "daily" => "Start the day at Root and work upward. Look at what grounds you, where to use your energy, and how the day comes together.",
+        "joy" => "Use this when you want to make room for joy. Start with what feels heavy, then look for a delight and how to make the most of it.",
+        "day-ahead" => "Use this before a busy or uncertain day to reflect on what you bring, what may challenge you, and how the day might resolve.",
+        "sleep" => "Use this before bed to decide what to put down, find a question or image for your dreams, and carry something useful into tomorrow.",
+        "showing-up" => "Use this before an encounter or commitment to reflect on how you show up, what gets in the way, and how to connect.",
+        "healing" => "Use this when something needs repair. Read for where it stands, what supports mending, and what may come through the process.",
+        "resolution" => "Use this to think through another person's situation. Look at where they are, the challenge they face, and a possible resolution.",
+        "connection" => "Use this to reflect on a relationship. Look at where the other person is, what holds the connection, and how to meet them there.",
+        "steady-ground" => "Use this when you need your footing somewhere. Ask what to know, what protects you, and what helps you thrive.",
+        "support" => "Ask what support would help and read three cards together against that question.",
+        "thriving" => "Ask what would help you thrive today and read three cards together against that question.",
+        "work-party" => "Use this before a work social event. Ask what would help you navigate it and read three cards together.",
+        _ => ""
+    };
 }
 
 public static class TarotSpreads

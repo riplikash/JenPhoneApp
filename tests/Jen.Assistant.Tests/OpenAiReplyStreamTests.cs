@@ -1,7 +1,7 @@
 using System.Net;
 using System.Text;
 using System.Text.Json;
-using Jen.StudyRelay;
+using Jen.Assistant.Infrastructure;
 using Xunit;
 
 namespace Jen.Assistant.Tests;
@@ -40,6 +40,25 @@ public sealed class OpenAiReplyStreamTests
         Assert.Contains("Speak with playful curiosity.", instructions);
         Assert.Contains(role, instructions);
         Assert.Equal("Repeat acacia", document.RootElement.GetProperty("input")[0].GetProperty("content").GetString());
+        Assert.Equal(new Uri("https://api.openai.com/v1/responses"), endpoint.RequestUri);
+        Assert.Equal("test-key", endpoint.Bearer);
+        Assert.DoesNotContain("test-key", endpoint.RequestBody!);
+    }
+
+    [Fact]
+    public async Task ReplyAsync_ReusedHttpClient_UsesTheKeyForEachRequest()
+    {
+        var endpoint = new ResponsesEndpoint("data: {\"type\":\"response.completed\"}\n\n");
+        using var client = new HttpClient(endpoint);
+        var request = new StudyReplyRequest([new("user", "Test")], CompanionPersonality.Default, CompanionRoom.Study);
+        using (var first = new OpenAiReplyStream(client, "first-test-key", "test-model", ownsClient: false))
+        {
+            await foreach (var _ in first.ReplyAsync(request, CancellationToken.None)) { }
+            Assert.Equal("first-test-key", endpoint.Bearer);
+        }
+        using var second = new OpenAiReplyStream(client, "second-test-key", "test-model", ownsClient: false);
+        await foreach (var _ in second.ReplyAsync(request, CancellationToken.None)) { }
+        Assert.Equal("second-test-key", endpoint.Bearer);
     }
 
     [Fact]
@@ -60,10 +79,14 @@ public sealed class OpenAiReplyStreamTests
     private sealed class ResponsesEndpoint(string events) : HttpMessageHandler
     {
         public string? RequestBody { get; private set; }
+        public Uri? RequestUri { get; private set; }
+        public string? Bearer { get; private set; }
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
             CancellationToken cancellationToken)
         {
+            RequestUri = request.RequestUri;
+            Bearer = request.Headers.Authorization?.Parameter;
             RequestBody = await request.Content!.ReadAsStringAsync(cancellationToken);
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
