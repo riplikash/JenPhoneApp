@@ -21,3 +21,11 @@ Install the resulting `*-Signed.apk` on a USB-debugging-enabled phone with `adb 
 If Android packaging on Windows fails to open an AAR under a long path, build from a short local checkout and set `NUGET_PACKAGES` to a short local path.
 
 On the Galaxy Fold and Flip, check the nine states, sixteen gaze directions, speed, loop and reset. Check folded and unfolded layout, backgrounding and resume, and whether the stage holds consistent sprite proportions and alignment.
+
+## Workshop GitHub access
+
+In **Magical Workshop**, open **Sigils** and tap **Connect GitHub**. Use **Copy code and open GitHub**, paste the short code, approve access, and return to The Manor. The app keeps waiting for the same approval if you leave or reopen the view. Cancel ends the current attempt. After approval, the app downloads the sigils and shows **Refresh from GitHub** for subsequent downloads. Android stores and renews the session. If GitHub access expires or is revoked, **Connect GitHub** appears again.
+
+Sigils uses an app-private snapshot from the repository's main branch. Refresh downloads the index and referenced images. The last successful snapshot stays available offline. The gallery can migrate an older local grimoire archive if it has no saved collection yet. Sort by date or name, then open any card and swipe horizontally to browse in that order.
+
+For a fresh deployment, register a private GitHub App with **Enable Device Flow**, expiring user tokens and **Contents** set to **Read-only**. Install it on TansStudy only. The public client ID in the Android project is configured for The Manor Sigil Sync. To use a different registration, override the MSBuild property SigilGitHubClientId. The build uses the device flow for sign-in and renewal. See [GitHub's app registration instructions](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/registering-a-github-app).

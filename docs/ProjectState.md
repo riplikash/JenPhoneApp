@@ -2,6 +2,14 @@
 
 Last updated: 2026-12-23
 
+The Manor 0.0.24 (25) removes the separate Sigil Grimoire screen. Sigils keeps its offline collection and can migrate an old local archive if needed. The grid caches thumbnails and detail images, preloads neighboring pages and cards, and lets users sort by date or name. Detail swipes follow the selected order across page boundaries. All 44 Workshop tests and five JavaScript tests passed. The Android project compiled with no warnings. Next, build the signed Android package and check cached paging, full-size detail, swipes, and sorting on Android.
+
+The 0.0.23 (24) sign-in update gives both sigil views the same connection controls. A pending authorization is saved across browser switches and app restarts. Approval leads to a download, refresh reuses the saved connection, and cancellation, timeout or revoked access returns to Connect GitHub. An unsuccessful refresh preserves the cached collection. All 37 Workshop tests and five JavaScript tests passed. The owner reported a sign-in loop after approving 0.0.22. The Fold was disconnected during diagnosis, so the exact failing step on that phone is unconfirmed. Next, verify the signed build on Android and complete real GitHub approval and refresh on the Fold.
+
+The 0.0.22 (23) work in progress replaces the manual sigil token prompt with GitHub device authorization and renews the session through Android SecureStorage. All 34 Workshop tests passed, and the Android project compiled with a fixture client ID. Registered the private GitHub App and installed it with Contents read-only access to TansStudy. The app is configured with its public client ID, and GitHub issued a device authorization challenge. Next, build and verify live sign-in, refresh and offline reopening on the Fold.
+
+Magical Workshop 0.0.21 (22) replaces both sigil ZIP pickers with GitHub refresh. The two views share an offline snapshot, and the carousel can still open its previous archive until the first refresh. Verified that the private main-branch index is schema 2 and includes records with optional notes. All 33 Workshop tests passed, including pinned-revision downloads and preservation of the cached collection after a failed refresh. Both Workshop animation tests passed. Next, validate the Android package, then connect the Fold and verify an authenticated refresh in both views and offline reopening.
+
 The 0.0.20 (21) integration combines the local Tarot gesture and direct OpenAI changes with the public responsive Sigil Navigator. It also carries forward the local Sigil Grimoire carousel and its existing private archive storage. The two Workshop entries retain their respective saved collections. Next, verify an in-place upgrade and both views on the Fold, then exercise direct OpenAI using the on-device key.
 
 
@@ -78,4 +86,4 @@ Active milestone: [01 — Animation Playground](milestones/01-AnimationPlaygroun
 
 ## Next action
 
-Install the merged Tarot APK on the Fold and verify reading creation, card placement/orientation, draft and saved readings, navigation and folded/unfolded rendering; finish Flip/animation acceptance. Install the Sigil Navigator APK, import the private source's main-branch ZIP, verify the gallery adapts on the Fold cover and unfolded display, opens an enlarged card, returns to its page, and survives restart. Candidate subsequent slice: authenticated read-only sync and a clean general Library using the shared knowledge capability. Keep the private collection external; do not merge the obsolete Google Drive PR.
+Install the merged Tarot APK on the Fold and verify reading creation, card placement/orientation, draft and saved readings, navigation and folded/unfolded rendering; finish Flip/animation acceptance. On the Fold, refresh both sigil views from GitHub, check the gallery and carousel on both displays, and reopen the collection offline after an app restart. A later slice can add a general Library using the shared knowledge capability. Keep the private collection external; do not merge the obsolete Google Drive PR.

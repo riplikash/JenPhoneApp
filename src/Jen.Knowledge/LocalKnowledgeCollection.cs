@@ -4,6 +4,7 @@ namespace Jen.Knowledge;
 
 public sealed class LocalKnowledgeCollection(string directory) : IKnowledgeReader
 {
+    private const string SnapshotName = ".snapshot";
     private const long MaxFileBytes = 16 * 1024 * 1024;
     private const long MaxCollectionBytes = 256 * 1024 * 1024;
     private readonly SemaphoreSlim gate = new(1, 1);
@@ -22,10 +23,25 @@ public sealed class LocalKnowledgeCollection(string directory) : IKnowledgeReade
         finally { gate.Release(); }
     }
 
+    public async Task<string?> GetSnapshotIdAsync(string indexName, CancellationToken cancellationToken = default)
+    {
+        await gate.WaitAsync(cancellationToken);
+        try
+        {
+            var index = SafePath(directory, indexName);
+            if (!File.Exists(index)) return null;
+            var marker = Path.Combine(directory, SnapshotName);
+            return File.Exists(marker) ? await File.ReadAllTextAsync(marker, cancellationToken)
+                : "legacy-" + File.GetLastWriteTimeUtc(index).Ticks;
+        }
+        finally { gate.Release(); }
+    }
+
     // Imports only the selected collection from an archive, then validates the candidate
     // before replacing the last readable local snapshot. No Git credentials are required.
     public async Task ImportAsync(Stream archiveStream, string indexPath,
-        Func<IKnowledgeReader, CancellationToken, Task> validate, CancellationToken cancellationToken = default)
+        Func<IKnowledgeReader, CancellationToken, Task> validate, CancellationToken cancellationToken = default,
+        bool importOnlyWhenEmpty = false)
     {
         var parent = Path.GetDirectoryName(Path.GetFullPath(directory))!;
         Directory.CreateDirectory(parent);
@@ -67,10 +83,12 @@ public sealed class LocalKnowledgeCollection(string directory) : IKnowledgeReade
                 if (output.Length != entry.Length) throw new InvalidDataException("Invalid archive entry length.");
             }
             await validate(new LocalKnowledgeCollection(staging), cancellationToken);
+            await File.WriteAllTextAsync(Path.Combine(staging, SnapshotName), Guid.NewGuid().ToString("N"), cancellationToken);
 
             await gate.WaitAsync(cancellationToken);
             try
             {
+                if (importOnlyWhenEmpty && File.Exists(SafePath(directory, indexName))) return;
                 if (Directory.Exists(directory)) Directory.Move(directory, backup);
                 try { Directory.Move(staging, directory); }
                 catch

@@ -23,11 +23,16 @@ public static class MauiProgram
         builder.Services.AddSingleton<OpenAiCredentials>();
         builder.Services.AddSingleton<IStudyReplyStream, PhoneOpenAiReplyStream>();
         builder.Services.AddSingleton<ITarotInterpreter, TarotInterpreter>();
-        builder.Services.AddSingleton(_ => new SigilGrimoireArchive(Path.Combine(FileSystem.AppDataDirectory, "sigils", "grimoire.zip")));
         builder.Services.AddSingleton(_ => new LocalKnowledgeCollection(Path.Combine(FileSystem.AppDataDirectory, "knowledge", "sigils")));
         builder.Services.AddSingleton<IKnowledgeReader>(services => services.GetRequiredService<LocalKnowledgeCollection>());
         builder.Services.AddSingleton<SigilCatalog>();
-        builder.Services.AddSingleton<SigilArchiveImport>();
+        builder.Services.AddSingleton<SigilImagePreviews>();
+        builder.Services.AddSingleton(services => new GitHubSigilCollection(services.GetRequiredService<HttpClient>(),
+            services.GetRequiredService<LocalKnowledgeCollection>(), FileSystem.CacheDirectory));
+        builder.Services.AddSingleton(services => new GitHubDeviceFlow(services.GetRequiredService<HttpClient>(),
+            typeof(MauiProgram).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
+                .FirstOrDefault(item => item.Key == "SigilGitHubClientId")?.Value ?? ""));
+        builder.Services.AddSingleton<SigilGitHubSync>();
         builder.Services.AddSingleton(_ => new TarotReadingFiles(Path.Combine(FileSystem.AppDataDirectory, "tarot")));
         builder.Services.AddSingleton(_ => new HttpClient(new HttpClientHandler
         {
