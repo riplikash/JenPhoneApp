@@ -16,7 +16,7 @@ Tarot 0.0.12 (13) adds an offline reading workspace with an illustrated deck, th
 ## Sigil navigator (2026-12-23)
 
 - Owner requested paginated image cards and a large view on tap, then clarified page capacity should be dynamic rather than fixed at nine. Implemented an independent Workshop subview with viewport-responsive pagination, detail/back preserving the current card or page anchor through resizing, and an app-private read-only collection import adapter. The user selects a ZIP of the private source; automatic Git sync/authentication is deferred. The app contains no personal sigils.
-- Platform-independent tests cover responsive layout, paging, resizing, selection, archive import and preservation of a prior snapshot when validation fails. All three JavaScript layout tests passed locally using Node 24 with ESM enabled. Android/.NET CI verification is pending; this workspace has no local .NET SDK. Device testing remains open.
+- Platform-independent tests cover responsive layout, paging, resizing, selection, archive import and preservation of a prior snapshot when validation fails. All three JavaScript layout tests passed locally using Node 24 with ESM enabled. [PR #3](https://github.com/riplikash/JenPhoneApp/pull/3) merged after [Android run 51365830245](https://github.com/riplikash/JenPhoneApp/actions/runs/51365830245) passed all five test steps, Android dependencies, signed publish and artifact upload. [APK 0.0.13 (14)](https://github.com/riplikash/JenPhoneApp/actions/runs/51365830245/artifacts/17676024350). Native thumbnail/detail rendering and import of the actual private archive have not been tested on a device. No local .NET SDK in this session.
 
 Active milestone: [01 — Animation Playground](milestones/01-AnimationPlayground.md)
 
@@ -75,4 +75,4 @@ Active milestone: [01 — Animation Playground](milestones/01-AnimationPlaygroun
 
 ## Next action
 
-Install the merged Tarot APK on the Fold and verify reading creation, card placement/orientation, draft and saved readings, navigation and folded/unfolded rendering; finish Flip/animation acceptance. Candidate next independent vertical slice: the shared read-only knowledge capability with Sigil Navigator, followed by a clean general Library. Keep the private collection external; do not merge the obsolete Google Drive PR.
+Install the merged Tarot APK on the Fold and verify reading creation, card placement/orientation, draft and saved readings, navigation and folded/unfolded rendering; finish Flip/animation acceptance. Install the Sigil Navigator APK, import the private source's main-branch ZIP, verify the gallery adapts on the Fold cover and unfolded display, opens an enlarged card, returns to its page, and survives restart. Candidate subsequent slice: authenticated read-only sync and a clean general Library using the shared knowledge capability. Keep the private collection external; do not merge the obsolete Google Drive PR.
