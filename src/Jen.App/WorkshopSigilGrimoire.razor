@@ -1,20 +1,24 @@
-@using System.Text.Json
 @using Jen.Workshop
-@using Microsoft.Maui.Storage
+@using Jen.Knowledge
 @using Microsoft.JSInterop
 @inject SigilGrimoireArchive Archive
 @inject IJSRuntime JavaScript
+@inject SigilCatalog Catalog
+@inject IKnowledgeReader Collection
+@inject SigilGitHubSync GitHub
+@implements IDisposable
 
 <div class="sigil-grimoire" aria-busy="@busy.ToString().ToLowerInvariant()">
-    @if (grimoire is null)
+    @if (grimoire is null && !busy)
     {
-        <p>Import the TansStudy ZIP to browse your sigils on this device.</p>
+        <p>Refresh from GitHub to load your TansStudy grimoire.</p>
     }
-    <button type="button" class="sigil-import" @onclick="ImportAsync" disabled="@busy">
-        @(busy ? "Opening grimoire…" : grimoire is null ? "Import ZIP" : "Update from ZIP")
+    <button type="button" class="sigil-import" @onclick="() => RefreshAsync()" disabled="@busy">
+        @(busy ? "Loading grimoire…" : "Refresh from GitHub")
     </button>
     @if (error is not null)
     {
+        <button type="button" disabled="@busy" @onclick="() => RefreshAsync(replaceToken: true)">GitHub access</button>
         <p role="alert">@error</p>
     }
     @if (grimoire is not null)
@@ -76,20 +80,19 @@
     private ElementReference image;
     private SigilEntry? renderedImage;
     private string? error;
+    private readonly CancellationTokenSource lifetime = new();
     private bool busy;
+    private bool legacyArchive;
     private TouchPoint? swipeStart;
 
-    protected override void OnInitialized()
+    protected override Task OnInitializedAsync() => RefreshAsync(initial: true);
+
+    private async Task LoadCachedAsync()
     {
-        try
-        {
-            grimoire = Archive.Load();
-            SetQuery("");
-        }
-        catch (Exception problem) when (problem is IOException or InvalidDataException or JsonException)
-        {
-            error = "The saved grimoire could not be opened. Import it again from a ZIP.";
-        }
+        var entries = await Catalog.LoadAsync(lifetime.Token);
+        legacyArchive = entries.Count == 0;
+        grimoire = legacyArchive ? Archive.Load() : SigilGrimoire.FromCatalog(entries);
+        SetQuery(query);
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -101,9 +104,14 @@
 
         try
         {
-            using var stream = new DotNetStreamReference(Archive.OpenImage(entry));
+            using var contents = legacyArchive ? Archive.OpenImage(entry) : new MemoryStream(
+                await Collection.ReadAsync(entry.ImagePath, lifetime.Token)
+                    ?? throw new InvalidDataException("The sigil image is missing."), writable: false);
+            if (!ReferenceEquals(entry, renderedImage) || lifetime.IsCancellationRequested) return;
+            using var stream = new DotNetStreamReference(contents, leaveOpen: true);
             await JavaScript.InvokeVoidAsync("sigilGrimoire.showImage", image, stream);
         }
+        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
         catch (Exception problem) when (problem is IOException or InvalidDataException or JSException)
         {
             if (!ReferenceEquals(entry, renderedImage)) return;
@@ -112,26 +120,27 @@
         }
     }
 
-    private async Task ImportAsync()
+    private async Task RefreshAsync(bool initial = false, bool replaceToken = false)
     {
+        if (busy) return;
         error = null;
         busy = true;
         try
         {
-            var file = await FilePicker.Default.PickAsync(new PickOptions { PickerTitle = "Choose the Sigil Grimoire ZIP" });
-            if (file is null) return;
-            await using var stream = await file.OpenReadAsync();
-            grimoire = await Task.Run(() => Archive.Import(stream));
-            SetQuery("");
+            if (initial) await LoadCachedAsync();
+            if ((!initial || grimoire is null) && await GitHub.RefreshAsync(!initial, replaceToken, lifetime.Token))
+                await LoadCachedAsync();
         }
-        catch (Exception problem) when (problem is IOException or InvalidDataException or JsonException or UnauthorizedAccessException)
-        {
-            error = "The import failed. Choose a ZIP that includes the sigil index and its images.";
-        }
-        finally
-        {
-            busy = false;
-        }
+        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
+        catch (SigilSyncException failure) { error = failure.Message; }
+        catch (Exception) { error = "Could not load the grimoire. Check your connection and try Refresh from GitHub again."; }
+        finally { busy = false; }
+    }
+
+    public void Dispose()
+    {
+        lifetime.Cancel();
+        lifetime.Dispose();
     }
 
     private void Search(ChangeEventArgs change) => SetQuery(change.Value?.ToString() ?? "");

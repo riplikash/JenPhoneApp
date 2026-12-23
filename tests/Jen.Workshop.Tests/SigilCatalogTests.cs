@@ -11,7 +11,7 @@ public sealed class SigilCatalogTests : IDisposable
     private readonly string root = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
     private const string Index = """
         {"schemaVersion":2,"sigils":[{"id":"sample","title":"Example","date":null,"recipients":[],
-        "imagePath":"images/example.png","isFavorite":false,"isArchived":false,"tags":[],"notes":""}]}
+        "imagePath":"images/example.png","isFavorite":false,"isArchived":false,"tags":[]}]}
         """;
 
     [Fact]
@@ -23,6 +23,7 @@ public sealed class SigilCatalogTests : IDisposable
         var catalog = new SigilCatalog(store);
         var sigil = Assert.Single(await catalog.LoadAsync());
         Assert.Equal("Example", sigil.Title);
+        Assert.Empty(sigil.Notes);
         Assert.Equal(new byte[] { 1, 2, 3 }, await catalog.ReadImageAsync(sigil));
         Assert.False(File.Exists(Path.Combine(root, "sigils", "other.txt")));
     }
@@ -45,6 +46,59 @@ public sealed class SigilCatalogTests : IDisposable
         using var archive = Archive(Index, includeImage: true, traversal: true);
         await Assert.ThrowsAsync<InvalidDataException>(() => Import(store, archive));
         Assert.Empty(await new SigilCatalog(store).LoadAsync());
+    }
+
+    [Fact]
+    public async Task RefreshAsync_UsesPinnedRevisionAndKeepsSnapshotWhenAnImageIsMissing()
+    {
+        var store = new LocalKnowledgeCollection(Path.Combine(root, "sigils"));
+        using var handler = new GitHubFixture();
+        using var client = new HttpClient(handler);
+        var source = new GitHubSigilCollection(client, store, root);
+
+        await source.RefreshAsync("example-token");
+        handler.FailImage = true;
+        await Assert.ThrowsAsync<HttpRequestException>(() => source.RefreshAsync("example-token"));
+
+        var catalog = new SigilCatalog(store);
+        var sigil = Assert.Single(await catalog.LoadAsync());
+        Assert.Equal("Example", sigil.Title);
+        Assert.Empty(sigil.Notes);
+        Assert.Equal(new byte[] { 1, 2, 3 }, await catalog.ReadImageAsync(sigil));
+        Assert.Equal(6, handler.RequestCount);
+        Assert.Single(Directory.GetFileSystemEntries(root));
+    }
+
+    private sealed class GitHubFixture : HttpMessageHandler
+    {
+        private const string Revision = "0123456789abcdef0123456789abcdef01234567";
+        public bool FailImage { get; set; }
+        public int RequestCount { get; private set; }
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            RequestCount++;
+            Assert.Equal("api.github.com", request.RequestUri!.Host);
+            Assert.Equal("Bearer example-token", request.Headers.Authorization?.ToString());
+            var uri = request.RequestUri;
+            const string repo = "/repos/riplikash/TansStudy";
+            const string collection = repo + "/contents/blake/grimoires/sigil/";
+            if (uri.PathAndQuery == repo + "/git/ref/heads/main")
+                return Reply(new StringContent($$$"""{"object":{"sha":"{{{Revision}}}"}}"""));
+
+            Assert.Equal("?ref=" + Revision, uri.Query);
+            Assert.Equal("application/vnd.github.raw+json", Assert.Single(request.Headers.Accept).MediaType);
+            return uri.AbsolutePath switch
+            {
+                collection + "sigil-index.json" => Reply(new StringContent(FailImage ? Index.Replace("Example", "Changed") : Index)),
+                collection + "images/example.png" when !FailImage => Reply(new ByteArrayContent([1, 2, 3])),
+                collection + "images/example.png" => Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.NotFound)),
+                _ => throw new InvalidOperationException("Unexpected GitHub request.")
+            };
+        }
+
+        private static Task<HttpResponseMessage> Reply(HttpContent content) =>
+            Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = content });
     }
 
     private static Task Import(LocalKnowledgeCollection store, Stream archive) =>

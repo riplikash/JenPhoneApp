@@ -8,8 +8,8 @@
     <SingleProject>true</SingleProject>
     <ApplicationTitle>The Manor</ApplicationTitle>
     <ApplicationId>com.riplikash.jenphoneapp</ApplicationId>
-    <ApplicationDisplayVersion>0.0.20</ApplicationDisplayVersion>
-    <ApplicationVersion>21</ApplicationVersion>
+    <ApplicationDisplayVersion>0.0.21</ApplicationDisplayVersion>
+    <ApplicationVersion>22</ApplicationVersion>
     <SupportedOSPlatformVersion>24.0</SupportedOSPlatformVersion>
   </PropertyGroup>
   <ItemGroup>

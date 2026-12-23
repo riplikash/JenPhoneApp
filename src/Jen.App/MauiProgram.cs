@@ -27,7 +27,9 @@ public static class MauiProgram
         builder.Services.AddSingleton(_ => new LocalKnowledgeCollection(Path.Combine(FileSystem.AppDataDirectory, "knowledge", "sigils")));
         builder.Services.AddSingleton<IKnowledgeReader>(services => services.GetRequiredService<LocalKnowledgeCollection>());
         builder.Services.AddSingleton<SigilCatalog>();
-        builder.Services.AddSingleton<SigilArchiveImport>();
+        builder.Services.AddSingleton(services => new GitHubSigilCollection(services.GetRequiredService<HttpClient>(),
+            services.GetRequiredService<LocalKnowledgeCollection>(), FileSystem.CacheDirectory));
+        builder.Services.AddSingleton<SigilGitHubSync>();
         builder.Services.AddSingleton(_ => new TarotReadingFiles(Path.Combine(FileSystem.AppDataDirectory, "tarot")));
         builder.Services.AddSingleton(_ => new HttpClient(new HttpClientHandler
         {

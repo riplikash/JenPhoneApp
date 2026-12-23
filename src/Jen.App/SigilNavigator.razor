@@ -1,6 +1,6 @@
 @using Jen.Workshop
 @inject SigilCatalog Catalog
-@inject SigilArchiveImport Importer
+@inject SigilGitHubSync GitHub
 @using Microsoft.JSInterop
 @inject IJSRuntime JavaScript
 @implements IAsyncDisposable
@@ -53,16 +53,20 @@
     {
         <div class="sigil-toolbar">
             <span>@gallery.TotalCount sigils</span>
-            <button type="button" disabled="@busy" @onclick="ImportAsync">Import ZIP</button>
+            <button type="button" disabled="@busy" @onclick="() => RefreshAsync()">Refresh from GitHub</button>
+            @if (error is not null)
+            {
+                <button type="button" disabled="@busy" @onclick="() => RefreshAsync(replaceToken: true)">GitHub access</button>
+            }
         </div>
 
         @if (busy)
         {
-            <p role="status">@(importing ? "Importing your collection…" : "Loading sigils…")</p>
+            <p role="status">@(refreshing ? "Fetching sigils from GitHub…" : "Loading sigils…")</p>
         }
         else if (gallery.TotalCount == 0)
         {
-            <p class="sigil-empty">Import a ZIP of your sigil collection or the main branch of TansStudy. The collection stays on this device.</p>
+            <p class="sigil-empty">Refresh from GitHub to load your TansStudy collection.</p>
         }
         else
         {
@@ -104,25 +108,33 @@
     private int desiredCapacity = 6;
     private string? detailImage;
     private bool busy = true;
-    private bool importing;
+    private bool refreshing;
     private string? error;
 
-    protected override async Task OnInitializedAsync() => await LoadAsync();
+    protected override Task OnInitializedAsync() => RefreshAsync(initial: true);
 
-    private async Task LoadAsync()
+    private async Task RefreshAsync(bool initial = false, bool replaceToken = false)
     {
+        if (busy && !initial) return;
         busy = true;
+        error = null;
         try
         {
-            gallery = new(await Catalog.LoadAsync(lifetime.Token), desiredCapacity);
+            var entries = initial ? await Catalog.LoadAsync(lifetime.Token) : [];
+            if (!initial || entries.Count == 0)
+            {
+                refreshing = true;
+                if (!await GitHub.RefreshAsync(!initial, replaceToken, lifetime.Token)) return;
+                entries = await Catalog.LoadAsync(lifetime.Token);
+            }
+
+            gallery = new(entries, desiredCapacity);
             await LoadPageAsync();
         }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
-        catch (Exception)
-        {
-            error = "Could not read the collection. Import a valid sigil ZIP to try again.";
-        }
-        finally { busy = false; }
+        catch (SigilSyncException failure) { error = failure.Message; }
+        catch (Exception) { error = "Could not load sigils. Check your connection and try Refresh from GitHub again."; }
+        finally { busy = refreshing = false; }
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -206,23 +218,6 @@
             detailImage = null;
         }
         else await Close.InvokeAsync();
-    }
-
-    private async Task ImportAsync()
-    {
-        if (busy) return;
-        busy = importing = true;
-        error = null;
-        try
-        {
-            if (await Importer.PickAndImportAsync(lifetime.Token)) await LoadAsync();
-        }
-        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
-        catch (Exception)
-        {
-            error = "Import failed. Choose a ZIP containing a valid sigil index and its images. Your previous collection is unchanged.";
-        }
-        finally { busy = importing = false; }
     }
 
     public async ValueTask DisposeAsync()

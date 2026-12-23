@@ -23,7 +23,11 @@ public sealed class SigilCatalog(IKnowledgeReader reader)
     public async Task<IReadOnlyList<Sigil>> LoadAsync(CancellationToken cancellationToken = default)
     {
         var bytes = await reader.ReadAsync("sigil-index.json", cancellationToken);
-        if (bytes is null) return [];
+        return bytes is null ? [] : ReadIndex(bytes);
+    }
+
+    internal static IReadOnlyList<Sigil> ReadIndex(byte[] bytes)
+    {
         var index = JsonSerializer.Deserialize<Index>(bytes, JsonOptions);
         if (index is not { SchemaVersion: 2, Sigils: not null })
             throw new InvalidDataException("Unsupported sigil index.");
@@ -35,11 +39,11 @@ public sealed class SigilCatalog(IKnowledgeReader reader)
                 || !item.ImagePath.StartsWith("images/", StringComparison.Ordinal)
                 || item.ImagePath.Contains('\\') || item.ImagePath.Contains(':')
                 || item.ImagePath.Split('/').Any(part => part is "" or "." or "..")
-                || item.Recipients is null || item.Tags is null || item.Notes is null)
+                || item.Recipients is null || item.Tags is null)
                 throw new InvalidDataException("Invalid sigil entry.");
             _ = item.ImageMimeType;
         }
-        return index.Sigils;
+        return index.Sigils.Select(item => item.Notes is null ? item with { Notes = "" } : item).ToArray();
     }
 
     public Task<byte[]?> ReadImageAsync(Sigil sigil, CancellationToken cancellationToken = default) =>

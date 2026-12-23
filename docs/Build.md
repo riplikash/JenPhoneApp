@@ -21,3 +21,11 @@ Install the resulting `*-Signed.apk` on a USB-debugging-enabled phone with `adb 
 If Android packaging on Windows fails to open an AAR under a long path, build from a short local checkout and set `NUGET_PACKAGES` to a short local path.
 
 On the Galaxy Fold and Flip, check the nine states, sixteen gaze directions, speed, loop and reset. Check folded and unfolded layout, backgrounding and resume, and whether the stage holds consistent sprite proportions and alignment.
+
+## Workshop GitHub access
+
+In **Magical Workshop**, open **Sigils** or **Sigil Grimoire** and tap **Refresh from GitHub**. On first use, enter a fine-grained personal access token with access to the TansStudy repository and **Contents** set to **Read-only**. After the first successful refresh, Android stores the token in SecureStorage. If the token expires, the refresh error offers **GitHub access** to replace it.
+
+Both views use the same app-private snapshot from the repository's main branch. Refresh downloads only the index and its referenced images. The last successful snapshot stays available offline. The carousel can still open its pre-existing on-device collection until the first GitHub refresh.
+
+See [GitHub's token setup instructions](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#creating-a-fine-grained-personal-access-token).

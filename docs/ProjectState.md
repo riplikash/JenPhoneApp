@@ -2,6 +2,8 @@
 
 Last updated: 2026-12-23
 
+Magical Workshop 0.0.21 (22) replaces both sigil ZIP pickers with GitHub refresh. The two views share an offline snapshot, and the carousel can still open its previous archive until the first refresh. Verified that the private main-branch index is schema 2 and includes records with optional notes. All 33 Workshop tests passed, including pinned-revision downloads and preservation of the cached collection after a failed refresh. Both Workshop animation tests passed. Next, validate the Android package, then connect the Fold and verify an authenticated refresh in both views and offline reopening.
+
 The 0.0.20 (21) integration combines the local Tarot gesture and direct OpenAI changes with the public responsive Sigil Navigator. It also carries forward the local Sigil Grimoire carousel and its existing private archive storage. The two Workshop entries retain their respective saved collections. Next, verify an in-place upgrade and both views on the Fold, then exercise direct OpenAI using the on-device key.
 
 
@@ -78,4 +80,4 @@ Active milestone: [01 — Animation Playground](milestones/01-AnimationPlaygroun
 
 ## Next action
 
-Install the merged Tarot APK on the Fold and verify reading creation, card placement/orientation, draft and saved readings, navigation and folded/unfolded rendering; finish Flip/animation acceptance. Install the Sigil Navigator APK, import the private source's main-branch ZIP, verify the gallery adapts on the Fold cover and unfolded display, opens an enlarged card, returns to its page, and survives restart. Candidate subsequent slice: authenticated read-only sync and a clean general Library using the shared knowledge capability. Keep the private collection external; do not merge the obsolete Google Drive PR.
+Install the merged Tarot APK on the Fold and verify reading creation, card placement/orientation, draft and saved readings, navigation and folded/unfolded rendering; finish Flip/animation acceptance. On the Fold, refresh both sigil views from GitHub, check the gallery and carousel on both displays, and reopen the collection offline after an app restart. A later slice can add a general Library using the shared knowledge capability. Keep the private collection external; do not merge the obsolete Google Drive PR.
