@@ -5,20 +5,12 @@
 @inject IJSRuntime JavaScript
 @inject SigilCatalog Catalog
 @inject IKnowledgeReader Collection
-@inject SigilGitHubSync GitHub
 @implements IDisposable
 
 <div class="sigil-grimoire" aria-busy="@busy.ToString().ToLowerInvariant()">
-    @if (grimoire is null && !busy)
-    {
-        <p>Refresh from GitHub to load your TansStudy grimoire.</p>
-    }
-    <button type="button" class="sigil-import" @onclick="() => RefreshAsync()" disabled="@busy">
-        @(busy ? "Loading grimoire…" : "Refresh from GitHub")
-    </button>
+    <SigilGitHubControls Refreshed="LoadCachedAsync" />
     @if (error is not null)
     {
-        <button type="button" disabled="@busy" @onclick="() => RefreshAsync(reconnect: true)">Connect GitHub</button>
         <p role="alert">@error</p>
     }
     @if (grimoire is not null)
@@ -85,14 +77,22 @@
     private bool legacyArchive;
     private TouchPoint? swipeStart;
 
-    protected override Task OnInitializedAsync() => RefreshAsync(initial: true);
+    protected override Task OnInitializedAsync() => LoadCachedAsync();
 
     private async Task LoadCachedAsync()
     {
-        var entries = await Catalog.LoadAsync(lifetime.Token);
-        legacyArchive = entries.Count == 0;
-        grimoire = legacyArchive ? Archive.Load() : SigilGrimoire.FromCatalog(entries);
-        SetQuery(query);
+        busy = true;
+        error = null;
+        try
+        {
+            var entries = await Catalog.LoadAsync(lifetime.Token);
+            legacyArchive = entries.Count == 0;
+            grimoire = legacyArchive ? Archive.Load() : SigilGrimoire.FromCatalog(entries);
+            SetQuery(query);
+        }
+        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
+        catch (Exception) { error = "Couldn’t open the saved grimoire. Refresh from GitHub to download it again."; }
+        finally { busy = false; }
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -118,23 +118,6 @@
             error = "This sigil image could not be opened.";
             StateHasChanged();
         }
-    }
-
-    private async Task RefreshAsync(bool initial = false, bool reconnect = false)
-    {
-        if (busy) return;
-        error = null;
-        busy = true;
-        try
-        {
-            if (initial) await LoadCachedAsync();
-            if ((!initial || grimoire is null) && await GitHub.RefreshAsync(!initial, reconnect, lifetime.Token))
-                await LoadCachedAsync();
-        }
-        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
-        catch (SigilSyncException failure) { error = failure.Message; }
-        catch (Exception) { error = "Could not load the grimoire. Check your connection and try Refresh from GitHub again."; }
-        finally { busy = false; }
     }
 
     public void Dispose()

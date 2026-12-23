@@ -1,6 +1,5 @@
 using System.Net;
 using System.Text.Json;
-using Android.App;
 using Jen.Knowledge;
 using Jen.Workshop;
 
@@ -9,38 +8,88 @@ namespace Jen.App;
 internal sealed class SigilGitHubSync(GitHubSigilCollection source, GitHubDeviceFlow authorization)
 {
     private const string SessionKey = "sigils.github-session";
+    private const string PendingKey = "sigils.github-pending";
     private const string PreviousTokenKey = "sigils.github-read-token";
     private static readonly Uri VerificationPage = new("https://github.com/login/device");
     private readonly SemaphoreSlim gate = new(1, 1);
 
-    public async Task<bool> RefreshAsync(bool allowPrompt, bool reconnect, CancellationToken cancellationToken)
+    public async Task<bool> IsConnectedAsync() =>
+        await SecureStorage.Default.GetAsync(SessionKey) is not null
+        || await SecureStorage.Default.GetAsync(PreviousTokenKey) is not null;
+
+    public async Task<GitHubDeviceChallenge?> GetPendingAsync()
     {
-        await gate.WaitAsync(cancellationToken);
+        var saved = await SecureStorage.Default.GetAsync(PendingKey);
+        var pending = saved is null ? null : JsonSerializer.Deserialize<GitHubDeviceChallenge>(saved);
+        if (pending is not null && pending.ExpiresAt > DateTimeOffset.UtcNow) return pending;
+        if (saved is not null) CancelPending();
+        return null;
+    }
+
+    public async Task<GitHubDeviceChallenge> ConnectAsync(CancellationToken ct)
+    {
+        var pending = await GetPendingAsync();
+        if (pending is not null) return pending;
+        pending = await authorization.StartAsync(ct);
+        await SecureStorage.Default.SetAsync(PendingKey, JsonSerializer.Serialize(pending));
+        return pending;
+    }
+
+    public void CancelPending() => SecureStorage.Default.Remove(PendingKey);
+
+    public static async Task<bool> OpenGitHubAsync(string userCode)
+    {
+        await Clipboard.Default.SetTextAsync(userCode);
+        return await Browser.Default.OpenAsync(VerificationPage, BrowserLaunchMode.External);
+    }
+
+    public async Task<bool> CompleteConnectionAsync(GitHubDeviceChallenge pending, CancellationToken ct)
+    {
+        await gate.WaitAsync(ct);
         try
         {
-            var token = reconnect ? null : await ReadAccessTokenAsync(cancellationToken);
-            if (token is null)
-            {
-                if (!allowPrompt) return false;
-                var challenge = await authorization.StartAsync(cancellationToken);
-                if (!await OpenAuthorizationPageAsync(challenge.UserCode, cancellationToken)) return false;
+            if ((await GetPendingAsync())?.DeviceCode != pending.DeviceCode)
+                return await IsConnectedAsync();
 
-                var session = await authorization.AuthorizeAsync(challenge, cancellationToken)
-                    ?? throw new SigilSyncException("GitHub sign-in ended. Select Connect GitHub to try again.");
+            var session = await authorization.AuthorizeAsync(pending, ct);
+            ct.ThrowIfCancellationRequested();
+            if (session is not null)
+            {
                 await SaveSessionAsync(session);
                 SecureStorage.Default.Remove(PreviousTokenKey);
-                token = session.AccessToken;
             }
 
-            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            CancelPending();
+            return session is not null;
+        }
+        finally { gate.Release(); }
+    }
+
+    public async Task<bool> RefreshAsync(CancellationToken ct)
+    {
+        await gate.WaitAsync(ct);
+        try
+        {
+            var token = await ReadAccessTokenAsync(ct);
+            if (token is null)
+            {
+                Disconnect();
+                return false;
+            }
+
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
             timeout.CancelAfter(TimeSpan.FromMinutes(4));
             await Task.Run(() => source.RefreshAsync(token, timeout.Token), timeout.Token);
             return true;
         }
-        catch (HttpRequestException failure) when (failure.StatusCode is
-            HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden or HttpStatusCode.NotFound)
+        catch (HttpRequestException failure) when (failure.StatusCode == HttpStatusCode.Unauthorized)
         {
-            throw new SigilSyncException("GitHub couldn’t open TansStudy. Reconnect GitHub and check the app’s repository access.");
+            Disconnect();
+            return false;
+        }
+        catch (HttpRequestException failure) when (failure.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.NotFound)
+        {
+            throw new SigilSyncException("GitHub is connected, but TansStudy couldn’t be opened. Check that The Manor Sigil Sync is installed on TansStudy with read access, then refresh.");
         }
         finally { gate.Release(); }
     }
@@ -52,6 +101,7 @@ internal sealed class SigilGitHubSync(GitHubSigilCollection source, GitHubDevice
         var session = JsonSerializer.Deserialize<GitHubSession>(saved);
         if (session is null) return null;
         if (session.ExpiresAt > DateTimeOffset.UtcNow.AddMinutes(1)) return session.AccessToken;
+        if (string.IsNullOrWhiteSpace(session.RefreshToken)) return null;
 
         var renewed = await authorization.RefreshAsync(session.RefreshToken, ct);
         if (renewed is null) return null;
@@ -62,30 +112,11 @@ internal sealed class SigilGitHubSync(GitHubSigilCollection source, GitHubDevice
     private static Task SaveSessionAsync(GitHubSession session) =>
         SecureStorage.Default.SetAsync(SessionKey, JsonSerializer.Serialize(session));
 
-    private static Task<bool> OpenAuthorizationPageAsync(string code, CancellationToken ct) =>
-        MainThread.InvokeOnMainThreadAsync(async () =>
-        {
-            var activity = Platform.CurrentActivity;
-            if (activity is null) return false;
-            var result = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-            using var builder = new AlertDialog.Builder(activity);
-            builder.SetTitle("Connect GitHub");
-            builder.SetMessage($"Enter {code} on GitHub to allow read-only access to TansStudy, then return to The Manor.");
-            builder.SetPositiveButton("Copy code and open GitHub", (_, _) => result.TrySetResult(true));
-            builder.SetNegativeButton("Cancel", (_, _) => result.TrySetResult(false));
-            using var dialog = builder.Create();
-            if (dialog is null) return false;
-            dialog.DismissEvent += (_, _) => result.TrySetResult(false);
-            using var registration = ct.Register(() => result.TrySetCanceled(ct));
-            dialog.Show();
-            try
-            {
-                if (!await result.Task) return false;
-                await Clipboard.Default.SetTextAsync(code);
-                return await Browser.Default.OpenAsync(VerificationPage, BrowserLaunchMode.SystemPreferred);
-            }
-            finally { dialog.Dismiss(); }
-        });
+    public static void Disconnect()
+    {
+        SecureStorage.Default.Remove(SessionKey);
+        SecureStorage.Default.Remove(PreviousTokenKey);
+    }
 }
 
 internal sealed class SigilSyncException(string message) : Exception(message);

@@ -69,3 +69,29 @@
 .sigil-notes { white-space: pre-wrap; line-height: 1.55; overflow-wrap: anywhere; }
 .sigil-empty, .sigil-error { padding: 12px; background: #281b23; border-radius: 8px; line-height: 1.45; }
 .sigil-error { border: 1px solid #a16b5f; }
+
+.sigil-github {
+    display: grid;
+    justify-items: start;
+    gap: 0.65rem;
+    padding: 0.85rem;
+    color: #fff2dc;
+    background: #21191a;
+    border: 1px solid #826854;
+    border-radius: 0.65rem;
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.sigil-github p { margin: 0; }
+
+.sigil-github .sigil-github-code {
+    font-family: ui-monospace, monospace;
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    user-select: text;
+}
+
+.sigil-github-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.sigil-github button { min-height: 44px; }

@@ -1,11 +1,11 @@
-using System.Diagnostics;
+using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json.Serialization;
 
 namespace Jen.Knowledge;
 
-public sealed record GitHubDeviceChallenge(string UserCode, string DeviceCode, int Interval, int ExpiresIn);
-public sealed record GitHubSession(string AccessToken, string RefreshToken, DateTimeOffset ExpiresAt);
+public sealed record GitHubDeviceChallenge(string UserCode, string DeviceCode, int Interval, DateTimeOffset ExpiresAt);
+public sealed record GitHubSession(string AccessToken, string? RefreshToken, DateTimeOffset ExpiresAt);
 
 public sealed class GitHubDeviceFlow(HttpClient http, string clientId)
 {
@@ -17,35 +17,55 @@ public sealed class GitHubDeviceFlow(HttpClient http, string clientId)
         if (string.IsNullOrWhiteSpace(clientId))
             throw new InvalidOperationException("GitHub sign-in has not been configured for this build.");
 
-        var reply = await PostAsync("login/device/code", ct);
+        var reply = await PostAsync("login/device/code", ct, new KeyValuePair<string, string>("scope", "offline_access"));
         if (string.IsNullOrWhiteSpace(reply.UserCode) || string.IsNullOrWhiteSpace(reply.DeviceCode)
-            || reply.Interval is < 1 or > 60 || reply.ExpiresIn is < 1 or > 1800)
-            throw new InvalidDataException("GitHub did not return a usable sign-in code.");
+            || reply.Interval is < 1 or > 60 || reply.ExpiresIn is not (>= 1 and <= 1800))
+            throw new InvalidDataException("GitHub did not issue a sign-in code.");
 
-        return new(reply.UserCode, reply.DeviceCode, reply.Interval, reply.ExpiresIn);
+        return new(reply.UserCode, reply.DeviceCode, reply.Interval, DateTimeOffset.UtcNow.AddSeconds(reply.ExpiresIn.Value));
     }
 
     public async Task<GitHubSession?> AuthorizeAsync(GitHubDeviceChallenge challenge, CancellationToken ct = default)
     {
-        var timer = Stopwatch.StartNew();
+        var remaining = challenge.ExpiresAt - DateTimeOffset.UtcNow;
+        if (remaining <= TimeSpan.Zero) return null;
         var delay = TimeSpan.FromSeconds(challenge.Interval);
         using var expiration = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        expiration.CancelAfter(TimeSpan.FromSeconds(challenge.ExpiresIn));
+        expiration.CancelAfter(remaining);
         try
         {
-            while (timer.Elapsed + delay < TimeSpan.FromSeconds(challenge.ExpiresIn))
+            while (DateTimeOffset.UtcNow + delay < challenge.ExpiresAt)
             {
                 await Task.Delay(delay, expiration.Token);
-                var reply = await PostAsync(TokenEndpoint, expiration.Token,
-                    new("grant_type", DeviceGrant), new("device_code", challenge.DeviceCode));
+                Reply reply;
+                try
+                {
+                    reply = await PostAsync(TokenEndpoint, expiration.Token,
+                        new("grant_type", DeviceGrant), new("device_code", challenge.DeviceCode));
+                }
+                catch (HttpRequestException failure) when (failure.StatusCode is null or HttpStatusCode.TooManyRequests
+                    || (int)failure.StatusCode >= 500)
+                {
+                    delay = TimeSpan.FromSeconds(Math.Max(delay.TotalSeconds, 15));
+                    continue;
+                }
+                catch (OperationCanceledException) when (!expiration.IsCancellationRequested)
+                {
+                    continue;
+                }
+
                 switch (reply.Error)
                 {
                     case "authorization_pending": continue;
-                    case "slow_down": delay += TimeSpan.FromSeconds(5); continue;
+                    case "slow_down":
+                        delay = TimeSpan.FromSeconds(Math.Max(delay.TotalSeconds + 5, reply.Interval));
+                        continue;
                     case "expired_token":
                     case "access_denied": return null;
+                    case "unverified_user_email":
+                        throw new InvalidDataException("Verify the email address on your GitHub account before signing in.");
                     case null: return Session(reply);
-                    default: throw new InvalidDataException("GitHub could not complete sign-in.");
+                    default: throw new InvalidDataException("GitHub couldn’t finish the authorization. Start a new connection.");
                 }
             }
         }
@@ -75,17 +95,19 @@ public sealed class GitHubDeviceFlow(HttpClient http, string clientId)
 
     private static GitHubSession Session(Reply reply)
     {
-        if (string.IsNullOrWhiteSpace(reply.AccessToken) || string.IsNullOrWhiteSpace(reply.RefreshToken)
-            || reply.ExpiresIn is < 1 or > 86400)
-            throw new InvalidDataException("GitHub did not return a renewable sign-in session.");
-        return new(reply.AccessToken, reply.RefreshToken, DateTimeOffset.UtcNow.AddSeconds(reply.ExpiresIn));
+        if (string.IsNullOrWhiteSpace(reply.AccessToken) || reply.ExpiresIn is < 1 or > 86400)
+            throw new InvalidDataException("GitHub approved the connection but did not return a usable session.");
+
+        var expiresAt = reply.ExpiresIn is { } seconds ? DateTimeOffset.UtcNow.AddSeconds(seconds) : DateTimeOffset.MaxValue;
+        return new(reply.AccessToken, reply.RefreshToken, expiresAt);
     }
 
+    [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)]
     private sealed record Reply(
         [property: JsonPropertyName("user_code")] string? UserCode,
         [property: JsonPropertyName("device_code")] string? DeviceCode,
         [property: JsonPropertyName("interval")] int Interval,
-        [property: JsonPropertyName("expires_in")] int ExpiresIn,
+        [property: JsonPropertyName("expires_in")] int? ExpiresIn,
         [property: JsonPropertyName("access_token")] string? AccessToken,
         [property: JsonPropertyName("refresh_token")] string? RefreshToken,
         [property: JsonPropertyName("error")] string? Error);

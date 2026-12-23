@@ -24,7 +24,7 @@ On the Galaxy Fold and Flip, check the nine states, sixteen gaze directions, spe
 
 ## Workshop GitHub access
 
-In **Magical Workshop**, open **Sigils** or **Sigil Grimoire** and tap **Refresh from GitHub**. On first use, the app shows a short authorization code and opens GitHub. Enter the code on GitHub, approve access, and return to The Manor. Android stores and renews the session. If access is revoked or expires, use **Connect GitHub** to authorize again.
+In **Magical Workshop**, open **Sigils** or **Sigil Grimoire** and tap **Connect GitHub**. Use **Copy code and open GitHub**, paste the short code, approve access, and return to The Manor. The app keeps waiting for the same approval if you leave or reopen the view. Cancel ends the current attempt. After approval, the app downloads the sigils and shows **Refresh from GitHub** for subsequent downloads. Android stores and renews the session. If GitHub access expires or is revoked, **Connect GitHub** appears again.
 
 Both views use the same app-private snapshot from the repository's main branch. Refresh downloads only the index and its referenced images. The last successful snapshot stays available offline. The carousel can open its older on-device collection until the first GitHub refresh.
 

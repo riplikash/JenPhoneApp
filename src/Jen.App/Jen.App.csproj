@@ -8,8 +8,8 @@
     <SingleProject>true</SingleProject>
     <ApplicationTitle>The Manor</ApplicationTitle>
     <ApplicationId>com.riplikash.jenphoneapp</ApplicationId>
-    <ApplicationDisplayVersion>0.0.22</ApplicationDisplayVersion>
-    <ApplicationVersion>23</ApplicationVersion>
+    <ApplicationDisplayVersion>0.0.23</ApplicationDisplayVersion>
+    <ApplicationVersion>24</ApplicationVersion>
     <SigilGitHubClientId Condition="'$(SigilGitHubClientId)' == ''">Iv23lixqpSg4yKA8Cwms</SigilGitHubClientId>
     <SupportedOSPlatformVersion>24.0</SupportedOSPlatformVersion>
   </PropertyGroup>

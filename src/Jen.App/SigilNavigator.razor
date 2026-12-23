@@ -1,6 +1,5 @@
 @using Jen.Workshop
 @inject SigilCatalog Catalog
-@inject SigilGitHubSync GitHub
 @using Microsoft.JSInterop
 @inject IJSRuntime JavaScript
 @implements IAsyncDisposable
@@ -51,24 +50,16 @@
     }
     else
     {
+        <SigilGitHubControls Refreshed="LoadCachedAsync" />
         <div class="sigil-toolbar">
             <span>@gallery.TotalCount sigils</span>
-            <button type="button" disabled="@busy" @onclick="() => RefreshAsync()">Refresh from GitHub</button>
-            @if (error is not null)
-            {
-                <button type="button" disabled="@busy" @onclick="() => RefreshAsync(reconnect: true)">Connect GitHub</button>
-            }
         </div>
 
         @if (busy)
         {
-            <p role="status">@(refreshing ? "Fetching sigils from GitHub…" : "Loading sigils…")</p>
+            <p role="status">Loading sigils…</p>
         }
-        else if (gallery.TotalCount == 0)
-        {
-            <p class="sigil-empty">Refresh from GitHub to load your TansStudy collection.</p>
-        }
-        else
+        else if (gallery.TotalCount > 0)
         {
             <div class="sigil-grid" style="@($"--sigil-columns:{columns}")">
                 @foreach (var sigil in gallery.Page)
@@ -108,33 +99,24 @@
     private int desiredCapacity = 6;
     private string? detailImage;
     private bool busy = true;
-    private bool refreshing;
     private string? error;
 
-    protected override Task OnInitializedAsync() => RefreshAsync(initial: true);
+    protected override Task OnInitializedAsync() => LoadCachedAsync();
 
-    private async Task RefreshAsync(bool initial = false, bool reconnect = false)
+    private async Task LoadCachedAsync()
     {
-        if (busy && !initial) return;
         busy = true;
         error = null;
         try
         {
-            var entries = initial ? await Catalog.LoadAsync(lifetime.Token) : [];
-            if (!initial || entries.Count == 0)
-            {
-                refreshing = true;
-                if (!await GitHub.RefreshAsync(!initial, reconnect, lifetime.Token)) return;
-                entries = await Catalog.LoadAsync(lifetime.Token);
-            }
-
+            var entries = await Catalog.LoadAsync(lifetime.Token);
             gallery = new(entries, desiredCapacity);
+            detailImage = null;
             await LoadPageAsync();
         }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
-        catch (SigilSyncException failure) { error = failure.Message; }
-        catch (Exception) { error = "Could not load sigils. Check your connection and try Refresh from GitHub again."; }
-        finally { busy = refreshing = false; }
+        catch (Exception) { error = "Couldn’t open the saved sigils. Refresh from GitHub to download them again."; }
+        finally { busy = false; }
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)

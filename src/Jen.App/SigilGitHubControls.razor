@@ -1,0 +1,169 @@
+@using Jen.Knowledge
+@inject SigilGitHubSync GitHub
+@implements IDisposable
+
+<section class="sigil-github" aria-label="GitHub connection">
+    @if (pending is { } challenge)
+    {
+        <p role="status"><strong>Waiting for GitHub approval</strong></p>
+        <p>Open GitHub, paste this code, and approve access. Return here when GitHub says the connection is set.</p>
+        <p class="sigil-github-code"><code>@challenge.UserCode</code></p>
+        <div class="sigil-github-actions">
+            <button type="button" @onclick="OpenGitHubAsync">Copy code and open GitHub</button>
+            <button type="button" @onclick="Cancel">Cancel</button>
+        </div>
+    }
+    else if (connected)
+    {
+        <p role="status">@(working ? "Refreshing sigils from GitHub…" : "Connected to GitHub")</p>
+        <button type="button" disabled="@working" @onclick="RefreshAsync">Refresh from GitHub</button>
+        @if (accountAccessIssue)
+        {
+            <button type="button" disabled="@working" @onclick="Disconnect">Change GitHub account</button>
+        }
+    }
+    else if (working)
+    {
+        <p role="status">Preparing GitHub sign-in…</p>
+    }
+    else
+    {
+        <button type="button" @onclick="ConnectAsync">Connect GitHub</button>
+    }
+
+    @if (message is not null)
+    {
+        <p role="alert">@message</p>
+    }
+</section>
+
+@code {
+    [Parameter] public EventCallback Refreshed { get; set; }
+
+    private readonly CancellationTokenSource lifetime = new();
+    private CancellationTokenSource? approval;
+    private GitHubDeviceChallenge? pending;
+    private bool connected;
+    private bool accountAccessIssue;
+    private bool working = true;
+    private string? message;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            connected = await GitHub.IsConnectedAsync();
+            if (connected) GitHub.CancelPending();
+            else pending = await GitHub.GetPendingAsync();
+        }
+        catch (Exception)
+        {
+            message = "The saved GitHub connection couldn’t be opened. Connect GitHub to try again.";
+        }
+        finally { working = false; }
+
+        if (pending is not null) await WaitForApprovalAsync(pending);
+    }
+
+    private async Task ConnectAsync()
+    {
+        if (working || pending is not null) return;
+        working = true;
+        message = null;
+        try { pending = await GitHub.ConnectAsync(lifetime.Token); }
+        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
+        catch (Exception) { message = "Couldn’t start GitHub sign-in. Check your internet connection and try again."; }
+        finally { working = false; }
+
+        if (pending is not null)
+        {
+            StateHasChanged();
+            await WaitForApprovalAsync(pending);
+        }
+    }
+
+    private async Task WaitForApprovalAsync(GitHubDeviceChallenge challenge)
+    {
+        using var attempt = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
+        approval = attempt;
+        try
+        {
+            connected = await GitHub.CompleteConnectionAsync(challenge, attempt.Token);
+            pending = null;
+            if (connected) await RefreshAsync();
+            else message = "GitHub sign-in was canceled or the code expired. Connect GitHub to get a new code.";
+        }
+        catch (Exception) when (attempt.IsCancellationRequested) { }
+        catch (InvalidDataException failure) { EndFailedApproval(failure.Message); }
+        catch (Exception) { EndFailedApproval("The Manor couldn’t finish saving the GitHub connection. Connect GitHub to try again."); }
+        finally
+        {
+            if (ReferenceEquals(approval, attempt)) approval = null;
+        }
+    }
+
+    private void EndFailedApproval(string failure)
+    {
+        pending = null;
+        GitHub.CancelPending();
+        message = failure;
+    }
+
+    private async Task OpenGitHubAsync()
+    {
+        if (pending is not { } challenge) return;
+        try
+        {
+            message = await SigilGitHubSync.OpenGitHubAsync(challenge.UserCode)
+                ? null : "Open github.com/login/device in your browser and enter the code shown here.";
+        }
+        catch (Exception)
+        {
+            message = "Open github.com/login/device in your browser and enter the code shown here.";
+        }
+    }
+
+    private void Cancel()
+    {
+        approval?.Cancel();
+        GitHub.CancelPending();
+        pending = null;
+        message = null;
+    }
+
+    private async Task RefreshAsync()
+    {
+        if (working) return;
+        working = true;
+        message = null;
+        StateHasChanged();
+        try
+        {
+            connected = await GitHub.RefreshAsync(lifetime.Token);
+            if (connected) await Refreshed.InvokeAsync();
+            else message = "GitHub access expired or was revoked. Connect GitHub to continue.";
+        }
+        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
+        catch (SigilSyncException failure)
+        {
+            accountAccessIssue = true;
+            message = failure.Message;
+        }
+        catch (Exception) { message = "Couldn’t refresh the sigils. Check your connection and try again."; }
+        finally { working = false; }
+    }
+
+    private void Disconnect()
+    {
+        SigilGitHubSync.Disconnect();
+        connected = false;
+        accountAccessIssue = false;
+        message = null;
+    }
+
+    public void Dispose()
+    {
+        lifetime.Cancel();
+        lifetime.Dispose();
+    }
+}
