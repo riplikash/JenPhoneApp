@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-23
 
-The 0.0.22 (23) work in progress replaces the manual sigil token prompt with GitHub device authorization and renews the session through Android SecureStorage. All 34 Workshop tests passed, and the Android project compiled with a fixture client ID. GitHub App registration is pending desktop GitHub sign-in. Next, register and install the private read-only app for TansStudy, configure its public client ID, then build and verify live sign-in, refresh and offline reopening on the Fold.
+The 0.0.22 (23) work in progress replaces the manual sigil token prompt with GitHub device authorization and renews the session through Android SecureStorage. All 34 Workshop tests passed, and the Android project compiled with a fixture client ID. Registered the private GitHub App and installed it with Contents read-only access to TansStudy. The app is configured with its public client ID, and GitHub issued a device authorization challenge. Next, build and verify live sign-in, refresh and offline reopening on the Fold.
 
 Magical Workshop 0.0.21 (22) replaces both sigil ZIP pickers with GitHub refresh. The two views share an offline snapshot, and the carousel can still open its previous archive until the first refresh. Verified that the private main-branch index is schema 2 and includes records with optional notes. All 33 Workshop tests passed, including pinned-revision downloads and preservation of the cached collection after a failed refresh. Both Workshop animation tests passed. Next, validate the Android package, then connect the Fold and verify an authenticated refresh in both views and offline reopening.
 

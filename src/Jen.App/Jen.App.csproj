@@ -10,6 +10,7 @@
     <ApplicationId>com.riplikash.jenphoneapp</ApplicationId>
     <ApplicationDisplayVersion>0.0.22</ApplicationDisplayVersion>
     <ApplicationVersion>23</ApplicationVersion>
+    <SigilGitHubClientId Condition="'$(SigilGitHubClientId)' == ''">Iv23lixqpSg4yKA8Cwms</SigilGitHubClientId>
     <SupportedOSPlatformVersion>24.0</SupportedOSPlatformVersion>
   </PropertyGroup>
   <ItemGroup>
