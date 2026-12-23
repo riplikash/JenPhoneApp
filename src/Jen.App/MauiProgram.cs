@@ -2,6 +2,7 @@ using System.Reflection;
 using Jen.Animation.Sprites;
 using Jen.Assistant;
 using Jen.Workshop;
+using Jen.Knowledge;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Jen.App;
@@ -20,6 +21,10 @@ public static class MauiProgram
             new JsonStudyChatStore(Path.Combine(FileSystem.AppDataDirectory, "study-chats.json")));
         builder.Services.AddSingleton<StudyChats>();
         builder.Services.AddSingleton<StudyRelayConnection>();
+        builder.Services.AddSingleton(_ => new LocalKnowledgeCollection(Path.Combine(FileSystem.AppDataDirectory, "knowledge", "sigils")));
+        builder.Services.AddSingleton<IKnowledgeReader>(services => services.GetRequiredService<LocalKnowledgeCollection>());
+        builder.Services.AddSingleton<SigilCatalog>();
+        builder.Services.AddSingleton<SigilArchiveImport>();
         builder.Services.AddSingleton(_ => new TarotReadingFiles(Path.Combine(FileSystem.AppDataDirectory, "tarot")));
         builder.Services.AddSingleton(_ => new HttpClient(new HttpClientHandler
         {

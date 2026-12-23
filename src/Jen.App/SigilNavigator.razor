@@ -1,0 +1,180 @@
+@using Jen.Workshop
+@inject SigilCatalog Catalog
+@inject SigilArchiveImport Importer
+@implements IDisposable
+
+<section class="sigil-navigator" aria-labelledby="sigil-title">
+    <header class="sigil-header">
+        <h2 id="sigil-title">@(gallery.Selected?.Title ?? "Sigils")</h2>
+        <button type="button" data-workshop-back disabled="@busy" @onclick="Back">Back</button>
+    </header>
+
+    @if (error is not null)
+    {
+        <p class="sigil-error" role="alert">@error</p>
+    }
+
+    @if (gallery.Selected is { } selected)
+    {
+        <article class="sigil-detail">
+            @if (images.TryGetValue(selected.Id, out var image))
+            {
+                <img class="sigil-large" src="@image" alt="@selected.Title" />
+            }
+            else
+            {
+                <p>Image unavailable</p>
+            }
+            @if (!string.IsNullOrWhiteSpace(selected.Date))
+            {
+                <p class="sigil-meta">@selected.Date</p>
+            }
+            @if (selected.Recipients.Length > 0)
+            {
+                <p class="sigil-meta">@string.Join(", ", selected.Recipients)</p>
+            }
+            @if (!string.IsNullOrWhiteSpace(selected.Notes))
+            {
+                <p class="sigil-notes">@selected.Notes</p>
+            }
+            @if (selected.Tags.Length > 0)
+            {
+                <p class="sigil-meta">@string.Join(" · ", selected.Tags)</p>
+            }
+            @if (selected.IsArchived)
+            {
+                <p class="sigil-meta">Archived</p>
+            }
+        </article>
+    }
+    else
+    {
+        <div class="sigil-toolbar">
+            <span>@gallery.TotalCount sigils</span>
+            <button type="button" disabled="@busy" @onclick="ImportAsync">Import ZIP</button>
+        </div>
+
+        @if (busy)
+        {
+            <p role="status">@(importing ? "Importing your collection…" : "Loading sigils…")</p>
+        }
+        else if (gallery.TotalCount == 0)
+        {
+            <p class="sigil-empty">Import a ZIP of your sigil collection or the main branch of TansStudy. The collection stays on this device.</p>
+        }
+        else
+        {
+            <div class="sigil-grid">
+                @foreach (var sigil in gallery.Page)
+                {
+                    <button type="button" class="sigil-card" @key="sigil.Id" title="@sigil.Title" @onclick="() => Open(sigil)">
+                        <span class="sigil-art">
+                            @if (images.TryGetValue(sigil.Id, out var thumbnail))
+                            {
+                                <img src="@thumbnail" alt="" />
+                            }
+                            else
+                            {
+                                <span class="sigil-missing">No image</span>
+                            }
+                        </span>
+                        <span class="sigil-name">@sigil.Title</span>
+                    </button>
+                }
+            </div>
+            <nav class="sigil-pagination" aria-label="Sigil pages">
+                <button type="button" disabled="@(!gallery.CanGoPrevious)" aria-label="Previous page" @onclick="Previous">‹ Previous</button>
+                <span role="status">@(gallery.PageIndex + 1) / @gallery.PageCount</span>
+                <button type="button" disabled="@(!gallery.CanGoNext)" aria-label="Next page" @onclick="Next">Next ›</button>
+            </nav>
+        }
+    }
+</section>
+
+@code {
+    [Parameter] public EventCallback Close { get; set; }
+    private SigilGallery gallery = new(Array.Empty<Sigil>());
+    private Dictionary<string, string> images = new();
+    private readonly CancellationTokenSource lifetime = new();
+    private bool busy = true;
+    private bool importing;
+    private string? error;
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        busy = true;
+        try
+        {
+            gallery = new(await Catalog.LoadAsync(lifetime.Token));
+            await LoadPageAsync();
+        }
+        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
+        catch (Exception)
+        {
+            error = "Could not read the collection. Import a valid sigil ZIP to try again.";
+        }
+        finally { busy = false; }
+    }
+
+    private async Task LoadPageAsync()
+    {
+        var next = new Dictionary<string, string>();
+        foreach (var item in gallery.Page)
+        {
+            if (await Catalog.ReadImageAsync(item, lifetime.Token) is { Length: > 0 } bytes)
+                next[item.Id] = "data:" + item.ImageMimeType + ";base64," + Convert.ToBase64String(bytes);
+        }
+        images = next;
+    }
+
+    private async Task ChangePage(Action change)
+    {
+        if (busy) return;
+        busy = true;
+        error = null;
+        try
+        {
+            change();
+            await LoadPageAsync();
+        }
+        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
+        catch (Exception)
+        {
+            images = new();
+            error = "Could not load this page's images.";
+        }
+        finally { busy = false; }
+    }
+
+    private Task Previous() => ChangePage(gallery.Previous);
+    private Task Next() => ChangePage(gallery.Next);
+    private void Open(Sigil sigil) => gallery.Open(sigil.Id);
+
+    private async Task Back()
+    {
+        if (busy) return;
+        if (gallery.Selected is not null) gallery.Close();
+        else await Close.InvokeAsync();
+    }
+
+    private async Task ImportAsync()
+    {
+        if (busy) return;
+        busy = importing = true;
+        error = null;
+        try
+        {
+            if (await Importer.PickAndImportAsync(lifetime.Token)) await LoadAsync();
+        }
+        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
+        catch (Exception)
+        {
+            error = "Import failed. Choose a ZIP containing a valid sigil index and its images. Your previous collection is unchanged.";
+        }
+        finally { busy = importing = false; }
+    }
+
+    public void Dispose() => lifetime.Cancel();
+}

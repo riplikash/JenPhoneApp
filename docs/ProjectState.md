@@ -13,6 +13,11 @@ Tarot 0.0.12 (13) adds an offline reading workspace with an illustrated deck, th
 - Sigil navigator discovery: Workshop currently routes Sigils & Symbols to generic static reference entries. An existing structured sigil index in the authorized private knowledge repository can drive a specialized image-first navigator. The current index was verified on that repository's `main` branch, not its current default branch. Resolve and check the source revision again before implementing. Keep private records and images out of the public app repository; use the shared knowledge read contract and app-private storage. No navigator or Library implementation changes were made.
 - Study relay remains experimental; private-network IP filtering is not owner authentication. Do not expose a live keyed relay to an untrusted network. Physical Fold/Flip acceptance remains outstanding.
 
+## Sigil navigator (2026-12-23)
+
+- Owner requested paginated image cards, nine per page, with a large view on tap. Implemented an independent Workshop subview with 3×3 pagination, detail/back preserving the preceding page, and an app-private read-only collection import adapter. The user selects a ZIP of the private source; automatic Git sync/authentication is deferred. The app contains no personal sigils.
+- Platform-independent tests cover paging, selection, archive import and preservation of a prior snapshot when validation fails. CI verification is pending; this workspace has no local .NET SDK. Device testing remains open.
+
 Active milestone: [01 — Animation Playground](milestones/01-AnimationPlayground.md)
 
 ## Completed

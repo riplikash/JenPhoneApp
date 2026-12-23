@@ -4,5 +4,6 @@
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="Data/moon-phases.csv" />
+    <ProjectReference Include="../Jen.Knowledge/Jen.Knowledge.csproj" />
   </ItemGroup>
 </Project>

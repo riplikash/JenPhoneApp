@@ -10,6 +10,12 @@ Drag a deck image or select it and tap an open position. Tap a placed card to re
 
 The card scans are documented in [Tarot artwork](../TarotArtwork.md). The private working-circle SVG can be supplied as `src/Jen.App/wwwroot/assets/tarot/private-circle.svg` for local builds. Git ignores that path. The board uses a plain circular background when the local artwork is absent.
 
+## Sigil navigator
+
+The owner's first slice: open Sigils from the Workshop into an image-first gallery with exactly nine cards per full page (three columns by three rows, with a partial final page). Previous/Next traverse the index in its existing order. Tapping any card shows an enlarged, uncropped image and its metadata; Back restores the same page, then returns to the Workshop. This replaces the former generic symbols panel. The familiar's scene is hidden while browsing to reserve the available display for the artwork.
+
+Initial private-data adapter: import a ZIP of the sigil collection (index and images) or a TansStudy main-branch archive through the Android file picker. Only the relevant index and images are extracted to app-private storage; the original collection remains external. Refresh by importing another archive, with validation before replacing the last usable copy. A future authenticated sync adapter can implement the same knowledge read port. Do not bundle personal sigils or credentials in the app. No archive/favorite filtering or writing is included yet.
+
 ## Interface discovery scope
 
 Design Magical Workshop itself: its landing/dashboard, celestial calendar, tarot, sigils, rituals and other practice reference views. Main Hall, Library and Personal Study are outside this interface-design pass. The placement and detailed navigation of Personal Study are not decided here. Preserve history-based Back and shared knowledge access.
