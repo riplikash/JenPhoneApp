@@ -62,7 +62,11 @@
         }
         finally { working = false; }
 
-        if (pending is not null) await WaitForApprovalAsync(pending);
+        if (pending is not null)
+        {
+            StateHasChanged();
+            await WaitForApprovalAsync(pending);
+        }
     }
 
     private async Task ConnectAsync()
