@@ -56,7 +56,7 @@
             <button type="button" disabled="@busy" @onclick="() => RefreshAsync()">Refresh from GitHub</button>
             @if (error is not null)
             {
-                <button type="button" disabled="@busy" @onclick="() => RefreshAsync(replaceToken: true)">GitHub access</button>
+                <button type="button" disabled="@busy" @onclick="() => RefreshAsync(reconnect: true)">Connect GitHub</button>
             }
         </div>
 
@@ -113,7 +113,7 @@
 
     protected override Task OnInitializedAsync() => RefreshAsync(initial: true);
 
-    private async Task RefreshAsync(bool initial = false, bool replaceToken = false)
+    private async Task RefreshAsync(bool initial = false, bool reconnect = false)
     {
         if (busy && !initial) return;
         busy = true;
@@ -124,7 +124,7 @@
             if (!initial || entries.Count == 0)
             {
                 refreshing = true;
-                if (!await GitHub.RefreshAsync(!initial, replaceToken, lifetime.Token)) return;
+                if (!await GitHub.RefreshAsync(!initial, reconnect, lifetime.Token)) return;
                 entries = await Catalog.LoadAsync(lifetime.Token);
             }
 

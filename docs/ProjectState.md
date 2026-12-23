@@ -2,6 +2,8 @@
 
 Last updated: 2026-12-23
 
+The 0.0.22 (23) work in progress replaces the manual sigil token prompt with GitHub device authorization and renews the session through Android SecureStorage. All 34 Workshop tests passed, and the Android project compiled with a fixture client ID. GitHub App registration is pending desktop GitHub sign-in. Next, register and install the private read-only app for TansStudy, configure its public client ID, then build and verify live sign-in, refresh and offline reopening on the Fold.
+
 Magical Workshop 0.0.21 (22) replaces both sigil ZIP pickers with GitHub refresh. The two views share an offline snapshot, and the carousel can still open its previous archive until the first refresh. Verified that the private main-branch index is schema 2 and includes records with optional notes. All 33 Workshop tests passed, including pinned-revision downloads and preservation of the cached collection after a failed refresh. Both Workshop animation tests passed. Next, validate the Android package, then connect the Fold and verify an authenticated refresh in both views and offline reopening.
 
 The 0.0.20 (21) integration combines the local Tarot gesture and direct OpenAI changes with the public responsive Sigil Navigator. It also carries forward the local Sigil Grimoire carousel and its existing private archive storage. The two Workshop entries retain their respective saved collections. Next, verify an in-place upgrade and both views on the Fold, then exercise direct OpenAI using the on-device key.

@@ -18,7 +18,7 @@
     </button>
     @if (error is not null)
     {
-        <button type="button" disabled="@busy" @onclick="() => RefreshAsync(replaceToken: true)">GitHub access</button>
+        <button type="button" disabled="@busy" @onclick="() => RefreshAsync(reconnect: true)">Connect GitHub</button>
         <p role="alert">@error</p>
     }
     @if (grimoire is not null)
@@ -120,7 +120,7 @@
         }
     }
 
-    private async Task RefreshAsync(bool initial = false, bool replaceToken = false)
+    private async Task RefreshAsync(bool initial = false, bool reconnect = false)
     {
         if (busy) return;
         error = null;
@@ -128,7 +128,7 @@
         try
         {
             if (initial) await LoadCachedAsync();
-            if ((!initial || grimoire is null) && await GitHub.RefreshAsync(!initial, replaceToken, lifetime.Token))
+            if ((!initial || grimoire is null) && await GitHub.RefreshAsync(!initial, reconnect, lifetime.Token))
                 await LoadCachedAsync();
         }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
