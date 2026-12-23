@@ -1,10 +1,10 @@
 @using Jen.Assistant
 @using Microsoft.JSInterop
 @inject IJSRuntime JavaScript
-@inject HttpClient Http
 @inject StudyChats Chats
 @inject CompanionPersonalitySettings Personalities
-@inject StudyRelayConnection RelayConnection
+@inject IStudyReplyStream Replies
+@inject OpenAiCredentials Credentials
 
 <main class="study-room study" hidden="@(!IsVisible)" aria-label="Study conversation">
     <div class="study-toolbar">
@@ -15,12 +15,12 @@
             }
             <div class="study-identity">
                 <strong>@Companion.Name</strong>
-                <span title="@(Conversation.Model ?? "Relay default")">@(Conversation.Model ?? "Relay default")</span>
+                <span title="@(Conversation.Model ?? "OpenAI default")">@(Conversation.Model ?? "OpenAI default")</span>
             </div>
         </div>
         <button type="button" aria-expanded="@(showChats ? "true" : "false")" aria-controls="@(showChats ? "study-chats" : null)"
-            disabled="@(findingRelay || Conversation.IsReplying)" @onclick="ToggleChats">Chats</button>
-        <button type="button" disabled="@(findingRelay || Conversation.IsReplying)" @onclick="NewChat">New chat</button>
+            disabled="@(checkingKey || Conversation.IsReplying)" @onclick="ToggleChats">Chats</button>
+        <button type="button" disabled="@(checkingKey || Conversation.IsReplying)" @onclick="NewChat">New chat</button>
     </div>
     @if (showChats)
     {
@@ -61,21 +61,22 @@
         {
             <p class="study-status" role="status">@storageError</p>
         }
-        @if (relayStatus is not null)
+        @if (keyStatus is not null)
         {
-            <p class="study-status" role="status">@relayStatus</p>
+            <p class="study-status" role="status">@keyStatus</p>
         }
+        <OpenAiKeyButton />
         <form class="study-composer" @onsubmit="SendAsync" @onsubmit:preventDefault>
             <label for="study-draft">Message</label>
             <textarea id="study-draft" rows="2" maxlength="@StudyConversation.MessageLimit"
-                @bind="Draft" @bind:event="oninput" disabled="@findingRelay"></textarea>
+                @bind="Draft" @bind:event="oninput" disabled="@checkingKey"></textarea>
             @if (Conversation.IsReplying)
             {
                 <button type="button" @onclick="Conversation.Stop">Stop</button>
             }
             else
             {
-                <button type="submit" disabled="@(findingRelay || string.IsNullOrWhiteSpace(Draft))">Send</button>
+                <button type="submit" disabled="@(checkingKey || string.IsNullOrWhiteSpace(Draft))">Send</button>
             }
         </form>
     </div>
@@ -87,8 +88,8 @@
     [Parameter] public EventCallback<string> CompanionRestored { get; set; }
 
     private readonly Dictionary<Guid, string> drafts = [];
-    private string? relayStatus;
-    private bool findingRelay;
+    private string? keyStatus;
+    private bool checkingKey;
     private ElementReference transcript;
     private bool scrollRequested = true;
     private bool showChats;
@@ -146,34 +147,34 @@
 
     private async Task SendAsync()
     {
-        if (Conversation.IsReplying || findingRelay || string.IsNullOrWhiteSpace(Draft))
+        if (Conversation.IsReplying || checkingKey || string.IsNullOrWhiteSpace(Draft))
             return;
 
         var prompt = Draft;
         var personality = Personalities.Get(Companion);
-        relayStatus = "Connecting to the PC relay…";
-        findingRelay = true;
-        Uri? relay;
+        keyStatus = null;
+        checkingKey = true;
         try
         {
-            relay = await RelayConnection.FindAsync();
+            if (string.IsNullOrWhiteSpace(await Credentials.ReadAsync()))
+            {
+                keyStatus = OpenAiCredentials.SetupMessage;
+                return;
+            }
+        }
+        catch (StudyReplyException exception)
+        {
+            keyStatus = exception.Message;
+            return;
         }
         finally
         {
-            findingRelay = false;
+            checkingKey = false;
         }
 
-        if (relay is null)
-        {
-            relayStatus = "PC relay unavailable. Start the updated relay with --lan and connect to the same Wi-Fi.";
-            return;
-        }
-
-        relayStatus = null;
         drafts.Remove(Conversation.Id);
         scrollRequested = true;
-        var client = new StudyRelayClient(Http, relay);
-        await Chats.SendAsync(prompt, personality, CompanionRoom.Study, client, () =>
+        await Chats.SendAsync(prompt, personality, CompanionRoom.Study, Replies, () =>
         {
             scrollRequested = true;
             return InvokeAsync(StateHasChanged);

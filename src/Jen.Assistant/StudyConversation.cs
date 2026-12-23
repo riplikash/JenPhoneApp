@@ -75,7 +75,7 @@ public sealed class StudyConversation
         }
         catch (Exception exception) when (exception is HttpRequestException or IOException or System.Text.Json.JsonException)
         {
-            SetStatus("The reply was interrupted. Check the relay and send your message again.");
+            SetStatus("The reply was interrupted. Check your connection and send your message again.");
         }
         catch (StudyReplyException exception)
         {

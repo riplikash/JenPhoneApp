@@ -2,6 +2,9 @@
 
 Last updated: 2026-12-23
 
+The 0.0.20 (21) integration combines the local Tarot gesture and direct OpenAI changes with the public responsive Sigil Navigator. It also carries forward the local Sigil Grimoire carousel and its existing private archive storage. The two Workshop entries retain their respective saved collections. Next, verify an in-place upgrade and both views on the Fold, then exercise direct OpenAI using the on-device key.
+
+
 Tarot 0.0.12 (13) adds an offline reading workspace with an illustrated deck, the Circle and Daily presets, three-card layouts, physical-card placement, and local draft and saved readings. All 14 Workshop tests and both Workshop animation tests passed. The signed dual-ABI local APK passed signature and alignment checks. The emulator reported 0.0.12 (13) and rendered Entry Hall and Magical Workshop. Physical Fold and Flip touch checks remain open. The private working-circle graphic stays local. Next, verify the reading workflow on the Fold cover and unfolded displays.
 
 

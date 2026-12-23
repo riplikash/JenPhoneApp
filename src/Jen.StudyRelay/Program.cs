@@ -1,14 +1,50 @@
 using System.Net;
 using System.Text.Json;
 using Jen.Assistant;
+using Jen.Assistant.Infrastructure;
 using Jen.StudyRelay;
 
 var demo = args.Contains("--demo", StringComparer.Ordinal);
 var lan = args.Contains("--lan", StringComparer.Ordinal);
-var apiKey = Environment.GetEnvironmentVariable("OPENAI_API_KEY");
-if (!demo && string.IsNullOrWhiteSpace(apiKey))
+var port = StudyRelayDiscovery.HttpPort;
+var portArgument = Array.IndexOf(args, "--port");
+if (portArgument >= 0 &&
+    (lan || portArgument + 1 >= args.Length || !int.TryParse(args[portArgument + 1], out port) || port is < 1 or > 65535))
 {
-    apiKey = ApiKeyPrompt.Read();
+    Console.Error.WriteLine("Use --port with a valid port number in USB or local mode.");
+    return;
+}
+var replaceKey = args.Contains("--replace-key", StringComparer.Ordinal);
+string? apiKey = null;
+if (!demo)
+{
+    try
+    {
+        apiKey = replaceKey ? null : Environment.GetEnvironmentVariable("OPENAI_API_KEY");
+        if (OperatingSystem.IsWindows() && string.IsNullOrWhiteSpace(apiKey))
+        {
+            var store = new WindowsApiKeyStore();
+            apiKey = replaceKey ? null : store.Read();
+            if (string.IsNullOrWhiteSpace(apiKey))
+            {
+                apiKey = ApiKeyPrompt.Read("Paste the OpenAI API key to save for this Windows account, then press Enter: ");
+                if (!string.IsNullOrWhiteSpace(apiKey))
+                {
+                    store.Save(apiKey);
+                    Console.WriteLine("Saved the encrypted key for this Windows account.");
+                }
+            }
+        }
+        else if (string.IsNullOrWhiteSpace(apiKey))
+        {
+            apiKey = ApiKeyPrompt.Read();
+        }
+    }
+    catch (Exception exception) when (exception is System.Security.Cryptography.CryptographicException or IOException or UnauthorizedAccessException)
+    {
+        Console.Error.WriteLine("The relay could not access the saved Windows credential. Use --replace-key to replace an unreadable credential.");
+        return;
+    }
     if (string.IsNullOrWhiteSpace(apiKey))
     {
         Console.Error.WriteLine("The relay needs an OpenAI API key. Start it in a local terminal to enter the key privately.");
@@ -21,9 +57,9 @@ var builder = WebApplication.CreateBuilder();
 builder.WebHost.ConfigureKestrel(options =>
 {
     if (lan)
-        options.ListenAnyIP(StudyRelayDiscovery.HttpPort);
+        options.ListenAnyIP(port);
     else
-        options.ListenLocalhost(StudyRelayDiscovery.HttpPort);
+        options.ListenLocalhost(port);
     options.Limits.MaxRequestBodySize = 1_100_000;
 });
 if (lan)
@@ -32,7 +68,7 @@ if (demo)
     builder.Services.AddSingleton<IStudyReplyStream, DemoReplyStream>();
 else
     builder.Services.AddSingleton<IStudyReplyStream>(_ => new OpenAiReplyStream(new HttpClient(), apiKey!,
-        Environment.GetEnvironmentVariable("MANOR_OPENAI_MODEL") ?? "gpt-5.4-mini"));
+        Environment.GetEnvironmentVariable("MANOR_OPENAI_MODEL") ?? OpenAiReplyStream.DefaultModel));
 
 var app = builder.Build();
 app.Use(async (context, next) =>

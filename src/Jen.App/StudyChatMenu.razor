@@ -35,7 +35,7 @@
         <form class="study-chat-setting" @onsubmit="SetModelAsync" @onsubmit:preventDefault>
             <label for="study-chat-model">OpenAI model ID</label>
             <input id="study-chat-model" maxlength="@StudyReplyRequest.ModelLimit" @bind="model"
-                placeholder="Relay default" autocomplete="off" spellcheck="false" />
+                placeholder="OpenAI default" autocomplete="off" spellcheck="false" />
             <button type="submit">Apply</button>
         </form>
         <p class="study-chat-note">Leave the model blank to use the PC relay’s default.</p>

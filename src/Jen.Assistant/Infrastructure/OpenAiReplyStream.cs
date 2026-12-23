@@ -1,13 +1,15 @@
 using System.Net;
 using System.Net.Http.Headers;
+using System.Net.Http.Json;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
-using Jen.Assistant;
 
-namespace Jen.StudyRelay;
+namespace Jen.Assistant.Infrastructure;
 
-internal sealed class OpenAiReplyStream(HttpClient client, string apiKey, string model) : IStudyReplyStream, IDisposable
+public sealed class OpenAiReplyStream(HttpClient client, string apiKey, string model, bool ownsClient = true)
+    : IStudyReplyStream, IDisposable
 {
+    public const string DefaultModel = "gpt-5.4-mini";
     public async IAsyncEnumerable<string> ReplyAsync(StudyReplyRequest reply,
         [EnumeratorCancellation] CancellationToken cancellationToken)
     {
@@ -27,10 +29,10 @@ internal sealed class OpenAiReplyStream(HttpClient client, string apiKey, string
         if (!response.IsSuccessStatusCode)
             throw new StudyReplyException(response.StatusCode switch
             {
-                HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden => "OpenAI denied access. Check the key and project permissions on the PC.",
+                HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden => "OpenAI denied access. Check the API key and its project permissions.",
                 HttpStatusCode.NotFound => "OpenAI could not find or grant access to this model. Check the model ID in Chats.",
                 HttpStatusCode.TooManyRequests => "OpenAI could not accept the request. Check API credits or try again shortly.",
-                _ => $"OpenAI returned HTTP {(int)response.StatusCode}. Check the relay model setting or try again."
+                _ => $"OpenAI returned HTTP {(int)response.StatusCode}. Try again."
             });
 
         using var reader = new StreamReader(await response.Content.ReadAsStreamAsync(cancellationToken));
@@ -65,5 +67,8 @@ internal sealed class OpenAiReplyStream(HttpClient client, string apiKey, string
         throw new StudyReplyException("The OpenAI stream ended before the reply finished. Try again.");
     }
 
-    public void Dispose() => client.Dispose();
+    public void Dispose()
+    {
+        if (ownsClient) client.Dispose();
+    }
 }

@@ -4,12 +4,12 @@ namespace Jen.StudyRelay;
 
 internal static class ApiKeyPrompt
 {
-    public static string? Read()
+    public static string? Read(string prompt = "Paste the OpenAI API key for this relay session, then press Enter: ")
     {
         if (Console.IsInputRedirected)
             return null;
 
-        Console.Write("Paste the OpenAI API key for this relay session, then press Enter: ");
+        Console.Write(prompt);
         var input = new StringBuilder();
         while (true)
         {

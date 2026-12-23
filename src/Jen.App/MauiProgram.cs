@@ -20,7 +20,10 @@ public static class MauiProgram
         builder.Services.AddSingleton<IStudyChatStore>(_ =>
             new JsonStudyChatStore(Path.Combine(FileSystem.AppDataDirectory, "study-chats.json")));
         builder.Services.AddSingleton<StudyChats>();
-        builder.Services.AddSingleton<StudyRelayConnection>();
+        builder.Services.AddSingleton<OpenAiCredentials>();
+        builder.Services.AddSingleton<IStudyReplyStream, PhoneOpenAiReplyStream>();
+        builder.Services.AddSingleton<ITarotInterpreter, TarotInterpreter>();
+        builder.Services.AddSingleton(_ => new SigilGrimoireArchive(Path.Combine(FileSystem.AppDataDirectory, "sigils", "grimoire.zip")));
         builder.Services.AddSingleton(_ => new LocalKnowledgeCollection(Path.Combine(FileSystem.AppDataDirectory, "knowledge", "sigils")));
         builder.Services.AddSingleton<IKnowledgeReader>(services => services.GetRequiredService<LocalKnowledgeCollection>());
         builder.Services.AddSingleton<SigilCatalog>();
