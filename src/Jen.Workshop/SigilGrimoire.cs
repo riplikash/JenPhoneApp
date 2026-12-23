@@ -19,10 +19,6 @@ public sealed class SigilGrimoire
 
     public IReadOnlyList<SigilEntry> Entries { get; }
 
-    public static SigilGrimoire FromCatalog(IReadOnlyList<Sigil> sigils) =>
-        new(sigils.Select(sigil => new SigilEntry(sigil.Id, sigil.Title, sigil.Date, sigil.Recipients,
-            sigil.ImagePath, sigil.IsFavorite, sigil.IsArchived, sigil.Notes, sigil.Tags)).ToArray());
-
     public static SigilGrimoire Read(string json)
     {
         var index = JsonSerializer.Deserialize<Index>(json.TrimStart('\uFEFF'), Json);

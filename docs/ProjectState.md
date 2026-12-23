@@ -2,6 +2,8 @@
 
 Last updated: 2026-12-23
 
+The Manor 0.0.24 (25) removes the separate Sigil Grimoire screen. Sigils keeps its offline collection and can migrate an old local archive if needed. The grid caches thumbnails and detail images, preloads neighboring pages and cards, and lets users sort by date or name. Detail swipes follow the selected order across page boundaries. All 44 Workshop tests and five JavaScript tests passed. The Android project compiled with no warnings. Next, build the signed Android package and check cached paging, full-size detail, swipes, and sorting on Android.
+
 The 0.0.23 (24) sign-in update gives both sigil views the same connection controls. A pending authorization is saved across browser switches and app restarts. Approval leads to a download, refresh reuses the saved connection, and cancellation, timeout or revoked access returns to Connect GitHub. An unsuccessful refresh preserves the cached collection. All 37 Workshop tests and five JavaScript tests passed. The owner reported a sign-in loop after approving 0.0.22. The Fold was disconnected during diagnosis, so the exact failing step on that phone is unconfirmed. Next, verify the signed build on Android and complete real GitHub approval and refresh on the Fold.
 
 The 0.0.22 (23) work in progress replaces the manual sigil token prompt with GitHub device authorization and renews the session through Android SecureStorage. All 34 Workshop tests passed, and the Android project compiled with a fixture client ID. Registered the private GitHub App and installed it with Contents read-only access to TansStudy. The app is configured with its public client ID, and GitHub issued a device authorization challenge. Next, build and verify live sign-in, refresh and offline reopening on the Fold.

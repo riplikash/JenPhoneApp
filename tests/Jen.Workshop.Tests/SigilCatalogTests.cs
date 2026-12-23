@@ -101,6 +101,39 @@ public sealed class SigilCatalogTests : IDisposable
             Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = content });
     }
 
+    [Fact]
+    public async Task GetSnapshotIdAsync_RefreshOnlyChangesIdWhenCollectionIsReplaced()
+    {
+        var store = new LocalKnowledgeCollection(Path.Combine(root, "sigils"));
+        using var original = Archive(Index, includeImage: true);
+        await Import(store, original);
+        var initial = await store.GetSnapshotIdAsync("sigil-index.json");
+
+        using var invalid = Archive(Index, includeImage: false);
+        await Assert.ThrowsAsync<InvalidDataException>(() => Import(store, invalid));
+        Assert.Equal(initial, await store.GetSnapshotIdAsync("sigil-index.json"));
+        using var replacement = Archive(Index.Replace("Example", "Changed"), includeImage: true);
+        await Import(store, replacement);
+        Assert.NotNull(initial);
+        Assert.NotEqual(initial, await store.GetSnapshotIdAsync("sigil-index.json"));
+    }
+
+    [Fact]
+    public async Task ImportAsync_OldIndexWithoutTagsOrRecipients_CatalogLoadsEntries()
+    {
+        const string oldIndex = """
+            {"schemaVersion":2,"sigils":[{"id":"old","title":"Example","imagePath":"images/example.png"}]}
+            """;
+        var store = new LocalKnowledgeCollection(Path.Combine(root, "sigils"));
+        using var archive = Archive(oldIndex, includeImage: true);
+
+        await Import(store, archive);
+        var sigil = Assert.Single(await new SigilCatalog(store).LoadAsync());
+
+        Assert.Empty(sigil.Recipients);
+        Assert.Empty(sigil.Tags);
+    }
+
     private static Task Import(LocalKnowledgeCollection store, Stream archive) =>
         store.ImportAsync(archive, "sample/grimoires/sigil/sigil-index.json",
             (candidate, token) => new SigilCatalog(candidate).ValidateAsync(token));

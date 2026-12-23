@@ -1,5 +1,6 @@
 @using Jen.Workshop
 @inject SigilCatalog Catalog
+@inject SigilImagePreviews Previews
 @using Microsoft.JSInterop
 @inject IJSRuntime JavaScript
 @implements IAsyncDisposable
@@ -7,7 +8,7 @@
 <section class="sigil-navigator" aria-labelledby="sigil-title" @ref="root">
     <header class="sigil-header">
         <h2 id="sigil-title">@(gallery.Selected?.Title ?? "Sigils")</h2>
-        <button type="button" data-workshop-back disabled="@busy" @onclick="Back">Back</button>
+        <button type="button" data-workshop-back @onclick="Back">Back</button>
     </header>
 
     @if (error is not null)
@@ -15,17 +16,27 @@
         <p class="sigil-error" role="alert">@error</p>
     }
 
+    <div class="sigil-connection" hidden="@(gallery.Selected is not null)">
+        <SigilGitHubControls Refreshed="LoadCachedAsync" />
+    </div>
+
     @if (gallery.Selected is { } selected)
     {
-        <article class="sigil-detail">
-            @if (detailImage is { } image)
-            {
-                <img class="sigil-large" src="@image" alt="@selected.Title" />
-            }
-            else
-            {
-                <p>Image unavailable</p>
-            }
+        <article class="sigil-detail" @ontouchstart="StartSwipe" @ontouchend="EndSwipeAsync" @ontouchcancel="CancelSwipe">
+            <div class="sigil-detail-art">
+                @if (detailImage is { } image)
+                {
+                    <img class="sigil-large" src="@image" alt="@selected.Title" draggable="false" />
+                }
+                else if (detailUnavailable)
+                {
+                    <p role="status">Image unavailable</p>
+                }
+            </div>
+            <nav class="sigil-pagination sigil-detail-navigation" aria-label="Sigil navigation">
+                <button type="button" disabled="@(!gallery.CanSelectPrevious)" aria-label="Previous sigil" @onclick="() => MoveDetailAsync(-1)">‹ Previous</button>
+                <button type="button" disabled="@(!gallery.CanSelectNext)" aria-label="Next sigil" @onclick="() => MoveDetailAsync(1)">Next ›</button>
+            </nav>
             @if (!string.IsNullOrWhiteSpace(selected.Date))
             {
                 <p class="sigil-meta">@selected.Date</p>
@@ -50,27 +61,30 @@
     }
     else
     {
-        <SigilGitHubControls Refreshed="LoadCachedAsync" />
-        <div class="sigil-toolbar">
-            <span>@gallery.TotalCount sigils</span>
-        </div>
-
-        @if (busy)
+        @if (gallery.TotalCount > 0)
         {
-            <p role="status">Loading sigils…</p>
-        }
-        else if (gallery.TotalCount > 0)
-        {
+            <div class="sigil-toolbar">
+                <span>@gallery.TotalCount sigils</span>
+                <label>
+                    Sort
+                    <select @bind="order" @bind:after="SortAsync">
+                        <option value="@SigilOrder.Newest">Newest first</option>
+                        <option value="@SigilOrder.Oldest">Oldest first</option>
+                        <option value="@SigilOrder.NameAscending">Name A–Z</option>
+                        <option value="@SigilOrder.NameDescending">Name Z–A</option>
+                    </select>
+                </label>
+            </div>
             <div class="sigil-grid" style="@($"--sigil-columns:{columns}")">
                 @foreach (var sigil in gallery.Page)
                 {
                     <button type="button" class="sigil-card" @key="sigil.Id" title="@sigil.Title" @onclick="() => Open(sigil)">
                         <span class="sigil-art">
-                            @if (images.TryGetValue(sigil.Id, out var thumbnail))
+                            @if (Previews.Find(snapshot, sigil, SigilImagePreviews.ThumbnailSize) is { } thumbnail)
                             {
                                 <img src="@thumbnail" alt="" />
                             }
-                            else
+                            else if (missingImages.Contains(sigil.Id))
                             {
                                 <span class="sigil-missing">No image</span>
                             }
@@ -90,33 +104,48 @@
 
 @code {
     [Parameter] public EventCallback Close { get; set; }
-    private SigilGallery gallery = new(Array.Empty<Sigil>(), 6);
-    private Dictionary<string, string> images = new();
+    private SigilGallery gallery = new([], 6);
+    private readonly HashSet<string> missingImages = [];
     private readonly CancellationTokenSource lifetime = new();
+    private CancellationTokenSource? previewWork;
+    private CancellationToken viewToken;
     private ElementReference root;
     private DotNetObjectReference<SigilNavigator>? observer;
     private int columns = 2;
     private int desiredCapacity = 6;
+    private SigilOrder order = SigilOrder.Newest;
+    private string? snapshot;
     private string? detailImage;
-    private bool busy = true;
+    private bool detailUnavailable;
+    private TouchPoint? swipeStart;
     private string? error;
 
-    protected override Task OnInitializedAsync() => LoadCachedAsync();
+    protected override Task OnInitializedAsync()
+    {
+        viewToken = lifetime.Token;
+        if (Enum.TryParse<SigilOrder>(Preferences.Default.Get("sigil.sort", ""), out var savedOrder)) order = savedOrder;
+        return LoadCachedAsync();
+    }
 
     private async Task LoadCachedAsync()
     {
-        busy = true;
-        error = null;
         try
         {
-            var entries = await Catalog.LoadAsync(lifetime.Token);
+            var current = gallery.Selected ?? gallery.Page.FirstOrDefault();
+            var keepDetail = gallery.Selected is not null;
+            var nextSnapshot = await Previews.OpenSnapshotAsync(viewToken);
+            var entries = await Catalog.LoadAsync(viewToken);
+            snapshot = nextSnapshot;
+            missingImages.Clear();
+            error = null;
             gallery = new(entries, desiredCapacity);
-            detailImage = null;
-            await LoadPageAsync();
+            gallery.SetOrder(order);
+            if (current is not null) gallery.Focus(current.Id, keepDetail);
+            await LoadPreviewsAsync();
+            await Previews.RemoveOldPreviewsAsync(nextSnapshot, viewToken);
         }
-        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
+        catch (OperationCanceledException) when (viewToken.IsCancellationRequested) { }
         catch (Exception) { error = "Couldn’t open the saved sigils. Refresh from GitHub to download them again."; }
-        finally { busy = false; }
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -131,75 +160,127 @@
     {
         columns = Math.Clamp(newColumns, 1, 8);
         desiredCapacity = Math.Clamp(capacity, 1, 64);
-        if (!busy && gallery.PageSize != desiredCapacity)
-            await ChangePage(() => gallery.SetPageSize(desiredCapacity));
+        if (gallery.PageSize != desiredCapacity)
+        {
+            gallery.SetPageSize(desiredCapacity);
+            if (gallery.Selected is null) await LoadPreviewsAsync();
+        }
+
         StateHasChanged();
     });
 
-    private async Task LoadPageAsync()
+    private async Task LoadPreviewsAsync()
     {
-        do
-        {
-            gallery.SetPageSize(desiredCapacity);
-            var next = new Dictionary<string, string>();
-            foreach (var item in gallery.Page)
-            {
-                if (await Catalog.ReadImageAsync(item, lifetime.Token) is { Length: > 0 } bytes
-                    && await Task.Run(() => SigilImagePreview.Create(bytes, 256), lifetime.Token) is { } preview)
-                    next[item.Id] = preview;
-            }
-            images = next;
-        }
-        while (gallery.PageSize != desiredCapacity);
-    }
-
-    private async Task ChangePage(Action change)
-    {
-        if (busy) return;
-        busy = true;
-        error = null;
+        previewWork?.Cancel();
+        using var work = CancellationTokenSource.CreateLinkedTokenSource(viewToken);
+        previewWork = work;
+        var currentSnapshot = snapshot;
         try
         {
-            change();
-            await LoadPageAsync();
+            if (gallery.Selected is { } selected)
+            {
+                detailUnavailable = false;
+                detailImage = Previews.Find(currentSnapshot, selected, SigilImagePreviews.DetailSize);
+                StateHasChanged();
+                var image = await Previews.GetAsync(currentSnapshot, selected, SigilImagePreviews.DetailSize, work.Token);
+                work.Token.ThrowIfCancellationRequested();
+                detailImage = image;
+                detailUnavailable = image is null;
+                StateHasChanged();
+                foreach (var offset in new[] { 1, -1 })
+                    if (gallery.SelectedNeighbor(offset) is { } other)
+                        await Previews.GetAsync(currentSnapshot, other, SigilImagePreviews.DetailSize, work.Token);
+                return;
+            }
+
+            var page = gallery.Page;
+            var adjacent = gallery.PageAt(gallery.PageIndex + 1).Concat(gallery.PageAt(gallery.PageIndex - 1));
+            StateHasChanged();
+            foreach (var sigil in page)
+            {
+                var image = await Previews.GetAsync(currentSnapshot, sigil, SigilImagePreviews.ThumbnailSize, work.Token);
+                work.Token.ThrowIfCancellationRequested();
+                if (image is null) missingImages.Add(sigil.Id);
+                StateHasChanged();
+            }
+            foreach (var sigil in adjacent)
+                await Previews.GetAsync(currentSnapshot, sigil, SigilImagePreviews.ThumbnailSize, work.Token);
         }
-        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
+        catch (OperationCanceledException) when (work.IsCancellationRequested) { }
+        catch (Exception) when (work.IsCancellationRequested) { }
         catch (Exception)
         {
-            images = new();
-            error = "Could not load this page's images.";
+            error = "Couldn’t load a saved sigil image.";
+            StateHasChanged();
         }
-        finally { busy = false; }
+        finally
+        {
+            if (ReferenceEquals(previewWork, work)) previewWork = null;
+        }
     }
 
-    private Task Previous() => ChangePage(gallery.Previous);
-    private Task Next() => ChangePage(gallery.Next);
-    private async Task Open(Sigil sigil)
+    private Task SortAsync()
     {
-        if (busy) return;
-        gallery.Open(sigil.Id);
-        detailImage = images.GetValueOrDefault(sigil.Id);
-        busy = true;
-        try
-        {
-            if (await Catalog.ReadImageAsync(sigil, lifetime.Token) is { Length: > 0 } bytes)
-                detailImage = await Task.Run(() => SigilImagePreview.Create(bytes, 1440), lifetime.Token) ?? detailImage;
-            if (gallery.PageSize != desiredCapacity) await LoadPageAsync();
-        }
-        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
-        catch (Exception) { error = "Could not load the larger image."; }
-        finally { busy = false; }
+        Preferences.Default.Set("sigil.sort", order.ToString());
+        gallery.SetOrder(order);
+        return LoadPreviewsAsync();
     }
+
+    private Task Previous()
+    {
+        gallery.Previous();
+        return LoadPreviewsAsync();
+    }
+
+    private Task Next()
+    {
+        gallery.Next();
+        return LoadPreviewsAsync();
+    }
+
+    private Task Open(Sigil sigil)
+    {
+        gallery.Open(sigil.Id);
+        return LoadPreviewsAsync();
+    }
+
+    private Task MoveDetailAsync(int offset)
+    {
+        if (gallery.SelectedNeighbor(offset) is null) return Task.CompletedTask;
+        gallery.MoveSelection(offset);
+        return LoadPreviewsAsync();
+    }
+
+    private void StartSwipe(TouchEventArgs touch) =>
+        swipeStart = touch.Touches.Length == 1 ? touch.Touches[0] : null;
+
+    private Task EndSwipeAsync(TouchEventArgs touch)
+    {
+        var start = swipeStart;
+        swipeStart = null;
+        if (start is null || touch.Touches.Length != 0 || touch.ChangedTouches.Length != 1)
+            return Task.CompletedTask;
+        var end = touch.ChangedTouches[0];
+        var dx = end.ClientX - start.ClientX;
+        var dy = end.ClientY - start.ClientY;
+        return Math.Abs(dx) >= 45 && Math.Abs(dx) > Math.Abs(dy) * 1.4
+            ? MoveDetailAsync(dx > 0 ? -1 : 1) : Task.CompletedTask;
+    }
+
+    private void CancelSwipe() => swipeStart = null;
 
     private async Task Back()
     {
-        if (busy) return;
-        if (gallery.Selected is not null)
+        if (gallery.Selected is null)
         {
-            gallery.Close();
-            detailImage = null;
+            await Close.InvokeAsync();
+            return;
         }
-        else await Close.InvokeAsync();
+
+        gallery.Close();
+        detailImage = null;
+        CancelSwipe();
+        await LoadPreviewsAsync();
     }
 
     public async ValueTask DisposeAsync()
@@ -207,6 +288,10 @@
         lifetime.Cancel();
         try { await JavaScript.InvokeVoidAsync("sigilLayout.disconnect", root); }
         catch (JSException) { }
-        finally { observer?.Dispose(); }
+        finally
+        {
+            observer?.Dispose();
+            lifetime.Dispose();
+        }
     }
 }

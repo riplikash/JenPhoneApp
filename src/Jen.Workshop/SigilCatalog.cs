@@ -38,12 +38,12 @@ public sealed class SigilCatalog(IKnowledgeReader reader)
                 || string.IsNullOrWhiteSpace(item.Title) || string.IsNullOrWhiteSpace(item.ImagePath)
                 || !item.ImagePath.StartsWith("images/", StringComparison.Ordinal)
                 || item.ImagePath.Contains('\\') || item.ImagePath.Contains(':')
-                || item.ImagePath.Split('/').Any(part => part is "" or "." or "..")
-                || item.Recipients is null || item.Tags is null)
+                || item.ImagePath.Split('/').Any(part => part is "" or "." or ".."))
                 throw new InvalidDataException("Invalid sigil entry.");
             _ = item.ImageMimeType;
         }
-        return index.Sigils.Select(item => item.Notes is null ? item with { Notes = "" } : item).ToArray();
+        return index.Sigils.Select(item => item with
+            { Recipients = item.Recipients ?? [], Tags = item.Tags ?? [], Notes = item.Notes ?? "" }).ToArray();
     }
 
     public Task<byte[]?> ReadImageAsync(Sigil sigil, CancellationToken cancellationToken = default) =>
