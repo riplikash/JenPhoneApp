@@ -1,0 +1,235 @@
+@using Jen.Workshop
+@inject SigilCatalog Catalog
+@inject SigilArchiveImport Importer
+@using Microsoft.JSInterop
+@inject IJSRuntime JavaScript
+@implements IAsyncDisposable
+
+<section class="sigil-navigator" aria-labelledby="sigil-title" @ref="root">
+    <header class="sigil-header">
+        <h2 id="sigil-title">@(gallery.Selected?.Title ?? "Sigils")</h2>
+        <button type="button" data-workshop-back disabled="@busy" @onclick="Back">Back</button>
+    </header>
+
+    @if (error is not null)
+    {
+        <p class="sigil-error" role="alert">@error</p>
+    }
+
+    @if (gallery.Selected is { } selected)
+    {
+        <article class="sigil-detail">
+            @if (detailImage is { } image)
+            {
+                <img class="sigil-large" src="@image" alt="@selected.Title" />
+            }
+            else
+            {
+                <p>Image unavailable</p>
+            }
+            @if (!string.IsNullOrWhiteSpace(selected.Date))
+            {
+                <p class="sigil-meta">@selected.Date</p>
+            }
+            @if (selected.Recipients.Length > 0)
+            {
+                <p class="sigil-meta">@string.Join(", ", selected.Recipients)</p>
+            }
+            @if (!string.IsNullOrWhiteSpace(selected.Notes))
+            {
+                <p class="sigil-notes">@selected.Notes</p>
+            }
+            @if (selected.Tags.Length > 0)
+            {
+                <p class="sigil-meta">@string.Join(" · ", selected.Tags)</p>
+            }
+            @if (selected.IsArchived)
+            {
+                <p class="sigil-meta">Archived</p>
+            }
+        </article>
+    }
+    else
+    {
+        <div class="sigil-toolbar">
+            <span>@gallery.TotalCount sigils</span>
+            <button type="button" disabled="@busy" @onclick="ImportAsync">Import ZIP</button>
+        </div>
+
+        @if (busy)
+        {
+            <p role="status">@(importing ? "Importing your collection…" : "Loading sigils…")</p>
+        }
+        else if (gallery.TotalCount == 0)
+        {
+            <p class="sigil-empty">Import a ZIP of your sigil collection or the main branch of TansStudy. The collection stays on this device.</p>
+        }
+        else
+        {
+            <div class="sigil-grid" style="@($"--sigil-columns:{columns}")">
+                @foreach (var sigil in gallery.Page)
+                {
+                    <button type="button" class="sigil-card" @key="sigil.Id" title="@sigil.Title" @onclick="() => Open(sigil)">
+                        <span class="sigil-art">
+                            @if (images.TryGetValue(sigil.Id, out var thumbnail))
+                            {
+                                <img src="@thumbnail" alt="" />
+                            }
+                            else
+                            {
+                                <span class="sigil-missing">No image</span>
+                            }
+                        </span>
+                        <span class="sigil-name">@sigil.Title</span>
+                    </button>
+                }
+            </div>
+            <nav class="sigil-pagination" aria-label="Sigil pages">
+                <button type="button" disabled="@(!gallery.CanGoPrevious)" aria-label="Previous page" @onclick="Previous">‹ Previous</button>
+                <span role="status">@(gallery.PageIndex + 1) / @gallery.PageCount</span>
+                <button type="button" disabled="@(!gallery.CanGoNext)" aria-label="Next page" @onclick="Next">Next ›</button>
+            </nav>
+        }
+    }
+</section>
+
+@code {
+    [Parameter] public EventCallback Close { get; set; }
+    private SigilGallery gallery = new(Array.Empty<Sigil>(), 6);
+    private Dictionary<string, string> images = new();
+    private readonly CancellationTokenSource lifetime = new();
+    private ElementReference root;
+    private DotNetObjectReference<SigilNavigator>? observer;
+    private int columns = 2;
+    private int desiredCapacity = 6;
+    private string? detailImage;
+    private bool busy = true;
+    private bool importing;
+    private string? error;
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        busy = true;
+        try
+        {
+            gallery = new(await Catalog.LoadAsync(lifetime.Token), desiredCapacity);
+            await LoadPageAsync();
+        }
+        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
+        catch (Exception)
+        {
+            error = "Could not read the collection. Import a valid sigil ZIP to try again.";
+        }
+        finally { busy = false; }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        observer = DotNetObjectReference.Create(this);
+        await JavaScript.InvokeVoidAsync("sigilLayout.observe", root, observer);
+    }
+
+    [JSInvokable]
+    public Task ResizeGallery(int newColumns, int capacity) => InvokeAsync(async () =>
+    {
+        columns = Math.Clamp(newColumns, 1, 8);
+        desiredCapacity = Math.Clamp(capacity, 1, 64);
+        if (!busy && gallery.PageSize != desiredCapacity)
+            await ChangePage(() => gallery.SetPageSize(desiredCapacity));
+        StateHasChanged();
+    });
+
+    private async Task LoadPageAsync()
+    {
+        do
+        {
+            gallery.SetPageSize(desiredCapacity);
+            var next = new Dictionary<string, string>();
+            foreach (var item in gallery.Page)
+            {
+                if (await Catalog.ReadImageAsync(item, lifetime.Token) is { Length: > 0 } bytes
+                    && await Task.Run(() => SigilImagePreview.Create(bytes, 256), lifetime.Token) is { } preview)
+                    next[item.Id] = preview;
+            }
+            images = next;
+        }
+        while (gallery.PageSize != desiredCapacity);
+    }
+
+    private async Task ChangePage(Action change)
+    {
+        if (busy) return;
+        busy = true;
+        error = null;
+        try
+        {
+            change();
+            await LoadPageAsync();
+        }
+        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
+        catch (Exception)
+        {
+            images = new();
+            error = "Could not load this page's images.";
+        }
+        finally { busy = false; }
+    }
+
+    private Task Previous() => ChangePage(gallery.Previous);
+    private Task Next() => ChangePage(gallery.Next);
+    private async Task Open(Sigil sigil)
+    {
+        if (busy) return;
+        gallery.Open(sigil.Id);
+        detailImage = images.GetValueOrDefault(sigil.Id);
+        busy = true;
+        try
+        {
+            if (await Catalog.ReadImageAsync(sigil, lifetime.Token) is { Length: > 0 } bytes)
+                detailImage = await Task.Run(() => SigilImagePreview.Create(bytes, 1440), lifetime.Token) ?? detailImage;
+            if (gallery.PageSize != desiredCapacity) await LoadPageAsync();
+        }
+        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
+        catch (Exception) { error = "Could not load the larger image."; }
+        finally { busy = false; }
+    }
+
+    private async Task Back()
+    {
+        if (busy) return;
+        if (gallery.Selected is not null)
+        {
+            gallery.Close();
+            detailImage = null;
+        }
+        else await Close.InvokeAsync();
+    }
+
+    private async Task ImportAsync()
+    {
+        if (busy) return;
+        busy = importing = true;
+        error = null;
+        try
+        {
+            if (await Importer.PickAndImportAsync(lifetime.Token)) await LoadAsync();
+        }
+        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
+        catch (Exception)
+        {
+            error = "Import failed. Choose a ZIP containing a valid sigil index and its images. Your previous collection is unchanged.";
+        }
+        finally { busy = importing = false; }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        lifetime.Cancel();
+        try { await JavaScript.InvokeVoidAsync("sigilLayout.disconnect", root); }
+        catch (JSException) { }
+        finally { observer?.Dispose(); }
+    }
+}

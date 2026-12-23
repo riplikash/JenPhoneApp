@@ -8,8 +8,8 @@
     <SingleProject>true</SingleProject>
     <ApplicationTitle>The Manor</ApplicationTitle>
     <ApplicationId>com.riplikash.jenphoneapp</ApplicationId>
-    <ApplicationDisplayVersion>0.0.12</ApplicationDisplayVersion>
-    <ApplicationVersion>13</ApplicationVersion>
+    <ApplicationDisplayVersion>0.0.13</ApplicationDisplayVersion>
+    <ApplicationVersion>14</ApplicationVersion>
     <SupportedOSPlatformVersion>24.0</SupportedOSPlatformVersion>
   </PropertyGroup>
   <ItemGroup>
@@ -33,5 +33,6 @@
     <ProjectReference Include="../Jen.Animation.Sprites/Jen.Animation.Sprites.csproj" />
     <ProjectReference Include="../Jen.Assistant/Jen.Assistant.csproj" />
     <ProjectReference Include="../Jen.Workshop/Jen.Workshop.csproj" />
+    <ProjectReference Include="../Jen.Knowledge/Jen.Knowledge.csproj" />
   </ItemGroup>
 </Project>

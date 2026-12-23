@@ -35,6 +35,9 @@ jobs:
       - name: Test Workshop animation tracks
         run: node --experimental-default-type=module --test tests/Jen.Animation.Tests/workshop.test.mjs
 
+      - name: Test responsive sigil gallery layout
+        run: node --experimental-default-type=module --test tests/Jen.Animation.Tests/sigil-layout.test.mjs
+
       - name: Install Android workload
         run: dotnet workload install maui-android --version "$(dotnet --version)"
 

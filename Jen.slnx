@@ -6,6 +6,7 @@
     <Project Path="src/Jen.Assistant/Jen.Assistant.csproj" />
     <Project Path="src/Jen.StudyRelay/Jen.StudyRelay.csproj" />
     <Project Path="src/Jen.Workshop/Jen.Workshop.csproj" />
+    <Project Path="src/Jen.Knowledge/Jen.Knowledge.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Jen.Animation.Tests/Jen.Animation.Tests.csproj" />

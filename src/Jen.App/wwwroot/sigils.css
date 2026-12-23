@@ -1,0 +1,71 @@
+.workshop-dashboard.has-sigils { grid-template-columns: minmax(0, 1fr); }
+.sigil-navigator {
+    width: min(100%, 1100px);
+    margin-inline: auto;
+    min-width: 0;
+    display: grid;
+    gap: 12px;
+}
+.sigil-header, .sigil-toolbar, .sigil-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+.sigil-header h2 { overflow-wrap: anywhere; }
+.sigil-toolbar, .sigil-pagination, .sigil-meta { color: var(--workshop-muted); font-size: .85rem; }
+.sigil-navigator button { min-height: 44px; border-radius: 8px; }
+.sigil-navigator button:disabled { opacity: .4; }
+.sigil-header button { flex: none; }
+.sigil-grid { display: grid; grid-template-columns: repeat(var(--sigil-columns, 2), minmax(0, 1fr)); gap: 8px; }
+.workshop .sigil-card {
+    display: grid;
+    align-content: start;
+    gap: 5px;
+    min-width: 0;
+    padding: 5px;
+    border-radius: 9px;
+    text-align: center;
+    background: #2b2028;
+}
+.sigil-art {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    overflow: hidden;
+    background: #eee3d0;
+    border-radius: 5px;
+    color: #3b3028;
+}
+.sigil-art img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+.sigil-name {
+    font-size: clamp(.72rem, 3vw, .9rem);
+    line-height: 1.25;
+    min-height: 2.5em;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+}
+.sigil-missing { font-size: .75rem; }
+.sigil-detail { display: grid; gap: 10px; }
+.sigil-large {
+    display: block;
+    max-width: 900px;
+    margin-inline: auto;
+    width: 100%;
+    max-height: 76dvh;
+    object-fit: contain;
+    background: #eee3d0;
+    border-radius: 10px;
+}
+.sigil-detail p { margin: 0; }
+.sigil-notes { white-space: pre-wrap; line-height: 1.55; overflow-wrap: anywhere; }
+.sigil-empty, .sigil-error { padding: 12px; background: #281b23; border-radius: 8px; line-height: 1.45; }
+.sigil-error { border: 1px solid #a16b5f; }
