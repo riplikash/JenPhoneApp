@@ -1,8 +1,17 @@
 # Project state
 
-Last updated: 2026-12-14
+Last updated: 2026-12-23
 
 Tarot 0.0.12 (13) adds an offline reading workspace with an illustrated deck, the Circle and Daily presets, three-card layouts, physical-card placement, and local draft and saved readings. All 14 Workshop tests and both Workshop animation tests passed. The signed dual-ABI local APK passed signature and alignment checks. The emulator reported 0.0.12 (13) and rendered Entry Hall and Magical Workshop. Physical Fold and Flip touch checks remain open. The private working-circle graphic stays local. Next, verify the reading workflow on the Fold cover and unfolded displays.
+
+
+## Integration checkpoint (2026-12-23)
+
+- [PR #2](https://github.com/riplikash/JenPhoneApp/pull/2) merged the Tarot workspace branch into main (merge commit `ca1b875`), including the Manor entry/navigation, Workshop, Tarot readings, lunar calendar, layered Jen renderer and Study chat/relay.
+- Expanded Android CI to include the Animation, Workshop/Tarot, Assistant and JavaScript Workshop track tests. All four test steps and the Android publish/upload completed successfully in [run 51362639840](https://github.com/riplikash/JenPhoneApp/actions/runs/51362639840). Signed debug APK artifact: [pocket-jen-debug-apk](https://github.com/riplikash/JenPhoneApp/actions/runs/51362639840/artifacts/17673819611). Verified remote CI; no fresh local build or device test in this session.
+- [PR #1](https://github.com/riplikash/JenPhoneApp/pull/1), the older Google Drive grimoire reader, was not merged. Prefer a clean shared-knowledge-backed Library implementation rather than carrying the obsolete Drive integration forward; preserve the earlier PR as reference.
+- Sigil navigator discovery: Workshop currently routes Sigils & Symbols to generic static reference entries. An existing structured sigil index in the authorized private knowledge repository can drive a specialized image-first navigator. The current index was verified on that repository's `main` branch, not its current default branch. Resolve and check the source revision again before implementing. Keep private records and images out of the public app repository; use the shared knowledge read contract and app-private storage. No navigator or Library implementation changes were made.
+- Study relay remains experimental; private-network IP filtering is not owner authentication. Do not expose a live keyed relay to an untrusted network. Physical Fold/Flip acceptance remains outstanding.
 
 Active milestone: [01 — Animation Playground](milestones/01-AnimationPlayground.md)
 
@@ -61,4 +70,4 @@ Active milestone: [01 — Animation Playground](milestones/01-AnimationPlaygroun
 
 ## Next action
 
-Open Pocket Jen on the Fold and test the playground. Keep the milestone focused on animation and rendering.
+Install the merged Tarot APK on the Fold and verify reading creation, card placement/orientation, draft and saved readings, navigation and folded/unfolded rendering; finish Flip/animation acceptance. Candidate next independent vertical slice: the shared read-only knowledge capability with Sigil Navigator, followed by a clean general Library. Keep the private collection external; do not merge the obsolete Google Drive PR.
