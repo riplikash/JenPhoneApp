@@ -2,6 +2,14 @@
 
 Status: discovery draft, 2026-12-13. Owner direction: reference-first, with integrated LLM functionality deferred. Not an implementation milestone.
 
+## Tarot workspace
+
+Open Tarot in Magical Workshop to browse the illustrated deck by Major Arcana or suit, or open Spreads to record a reading with cards from a physical deck. Circle Spread and Daily Circle use fixed station numbers. Heart out, Rising, and Descending set the placement order. Three-card spreads use a row or the three loops, with placements and their notes preserved when the layout changes.
+
+Drag a deck image or select it and tap an open position. Tap a placed card to reverse it. Select the station label to edit its prompt and first impressions or manage its card and clarifier. Jumpers are recorded upright in their own region. Jen’s card descriptions use the bundled reference, including its reversed interpretation. The board and versioned reading snapshots are owned by `Jen.Workshop`; the host supplies the app-private directory. The app keeps one recoverable draft and saves dated snapshots. Prompt generation and whole-spread interpretation require a future inference adapter.
+
+The card scans are documented in [Tarot artwork](../TarotArtwork.md). The private working-circle SVG can be supplied as `src/Jen.App/wwwroot/assets/tarot/private-circle.svg` for local builds. Git ignores that path. The board uses a plain circular background when the local artwork is absent.
+
 ## Interface discovery scope
 
 Design Magical Workshop itself: its landing/dashboard, celestial calendar, tarot, sigils, rituals and other practice reference views. Main Hall, Library and Personal Study are outside this interface-design pass. The placement and detailed navigation of Personal Study are not decided here. Preserve history-based Back and shared knowledge access.

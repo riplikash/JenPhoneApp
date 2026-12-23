@@ -5,3 +5,4 @@ obj/
 *.user
 *.apk
 *.aab
+/src/Jen.App/wwwroot/assets/tarot/private-circle.svg

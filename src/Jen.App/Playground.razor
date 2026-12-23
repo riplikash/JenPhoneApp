@@ -1,21 +1,40 @@
+@using Jen.Assistant
 @implements IAsyncDisposable
-@inject IAnimationPresentation Presentation
+@inject CompanionPersonalitySettings Personalities
+@inject IReadOnlyList<CompanionOption> Companions
 @inject PlaybackLifecycle Lifecycle
 
-<main class="playground">
+<div class="playground">
     <section class="stage" aria-label="Character stage">
-        <div class="stage-label">Pocket Jen <span>Animation playground</span></div>
-        <svg class="sprite" viewBox="@ViewBox" role="img" aria-label="Current character frame">
-            <defs>
-                <clipPath id="frame-clip">
-                    <rect x="@Frame.X" y="@Frame.Y" width="@Frame.Width" height="@Frame.Height" />
-                </clipPath>
-            </defs>
-            <image href="@Frame.ImagePath" width="@Frame.ImageWidth" height="@Frame.ImageHeight" clip-path="url(#frame-clip)" />
-        </svg>
-        <div class="state-label">@(Player.Current.Gaze is decimal angle ? $"Gaze {angle}°" : Player.Definition.Find(Player.Current.ClipId).Label)</div>
+        <div class="character">
+            <div class="stage-label">@Companion.Name <span>Animation playground</span></div>
+            <SpriteFrame Frame="@Companion.Presentation.Resolve(Player.Current)" CssClass="sprite" />
+            <div class="state-label">@(Player.Current.Gaze is decimal angle ? $"Gaze {angle}°" : Player.Definition.Find(Player.Current.ClipId).Label)</div>
+        </div>
+        <div class="companion-picker" role="group" aria-label="Choose a companion personality">
+            @foreach (var companion in Companions)
+            {
+                <button type="button" title="@companion.Name" aria-label="@companion.Name"
+                    aria-pressed="@(companion == Companion ? "true" : "false")"
+                    class="@(companion == Companion ? "selected" : "")"
+                    @onclick="() => CompanionChanged.InvokeAsync(companion)">
+                    <SpriteFrame Frame="@companion.Icon" CssClass="companion-icon" />
+                </button>
+            }
+        </div>
     </section>
-    <section class="controls" aria-label="Playback controls">
+    <section class="controls" aria-label="Personality and playback controls">
+        <form class="companion-personality" @onsubmit="SavePersonality" @onsubmit:preventDefault>
+            <label for="companion-prompt">@Companion.Name’s personality prompt</label>
+            <textarea id="companion-prompt" rows="4" maxlength="@StudyReplyRequest.PersonalityLimit"
+                @bind="personalityPrompt" @bind:event="oninput"></textarea>
+            <button type="submit" disabled="@string.IsNullOrWhiteSpace(personalityPrompt)">Save personality</button>
+            <button type="button" @onclick="RestorePersonality">Restore default</button>
+            @if (personalityStatus is not null)
+            {
+                <p role="status">@personalityStatus</p>
+            }
+        </form>
         <h2>Animations</h2>
         <div class="clips">
             @foreach (var clip in Player.Definition.Clips)
@@ -42,21 +61,57 @@
             <button @onclick="() => Change(Player.Reset)">Reset to idle</button>
         </div>
     </section>
-</main>
+</div>
 
 @code {
+    [Parameter]
+    public bool IsVisible { get; set; } = true;
+
+    [Parameter, EditorRequired]
+    public CompanionOption Companion { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback<CompanionOption> CompanionChanged { get; set; }
+
     private AnimationPlayer Player = default!;
-    private FramePresentation Frame => Presentation.Resolve(Player.Current);
-    private string ViewBox => FormattableString.Invariant($"{Frame.X} {Frame.Y} {Frame.Width} {Frame.Height}");
+    private CompanionOption? loadedCompanion;
+    private string personalityPrompt = "";
+    private string? personalityStatus;
     private readonly CancellationTokenSource cancellation = new();
     private Task? playbackTask;
     private long lastTick;
 
-    protected override void OnInitialized()
+    protected override void OnParametersSet()
     {
-        Player = new AnimationPlayer(Presentation.Definition);
+        if (Companion == loadedCompanion)
+            return;
+
+        var speed = Player?.FramesPerSecond;
+        Player = new AnimationPlayer(Companion.Presentation.Definition);
+        if (speed is int framesPerSecond)
+            Player.SetSpeed(framesPerSecond);
+
+        loadedCompanion = Companion;
+        personalityPrompt = Personalities.Get(Companion).Description;
+        personalityStatus = null;
         lastTick = Stopwatch.GetTimestamp();
-        playbackTask = TickAsync(cancellation.Token);
+        playbackTask ??= TickAsync(cancellation.Token);
+    }
+
+    private void SavePersonality()
+    {
+        if (Personalities.Save(Companion, personalityPrompt))
+        {
+            personalityPrompt = Personalities.Get(Companion).Description;
+            personalityStatus = "Personality saved.";
+        }
+    }
+
+    private void RestorePersonality()
+    {
+        Personalities.RestoreDefault(Companion);
+        personalityPrompt = Companion.Personality.Description;
+        personalityStatus = "Default personality restored.";
     }
 
     private void Change(Action action)
@@ -85,7 +140,7 @@
                     var now = Stopwatch.GetTimestamp();
                     var elapsed = Stopwatch.GetElapsedTime(lastTick, now);
                     lastTick = now;
-                    if (!token.IsCancellationRequested && Lifecycle.IsActive &&
+                    if (!token.IsCancellationRequested && IsVisible && Lifecycle.IsActive &&
                         Player.Advance(elapsed > TimeSpan.FromMilliseconds(250) ? TimeSpan.Zero : elapsed))
                         StateHasChanged();
                 });

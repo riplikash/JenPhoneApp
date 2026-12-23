@@ -1,0 +1,106 @@
+@using Jen.Assistant
+@inject StudyChats Chats
+
+<section id="study-chats" class="study-chat-panel" aria-labelledby="study-chat-heading">
+    <h2 id="study-chat-heading">Saved chats</h2>
+    <p class="study-chat-note">Context is the recent message history sent with the next reply.</p>
+    <ul class="study-chat-list">
+        @foreach (var chat in Chats.Chats)
+        {
+            var context = chat.ContextSize;
+            <li @key="chat.Id">
+                <button type="button" aria-current="@(chat == Chats.Current ? "true" : null)"
+                    disabled="@Chats.Current.IsReplying" @onclick="() => OpenAsync(chat.Id)">
+                    <span class="study-chat-topic" title="@chat.DisplayTitle">@chat.DisplayTitle</span>
+                    <span class="study-chat-meta">With @(chat.CompanionName ?? ActiveCompanion)</span>
+                    <span class="study-chat-meta">@context.Messages.ToString("N0") messages · @context.Characters.ToString("N0") characters</span>
+                </button>
+            </li>
+        }
+    </ul>
+
+    @if (Chats.StorageError is { } storageError)
+    {
+        <p class="study-status" role="status">@storageError</p>
+    }
+
+    <fieldset disabled="@Chats.Current.IsReplying">
+        <legend>Current chat</legend>
+        <form class="study-chat-setting" @onsubmit="Rename" @onsubmit:preventDefault>
+            <label for="study-chat-title">Chat name</label>
+            <input id="study-chat-title" maxlength="@StudyChats.TitleLimit" @bind="title"
+                placeholder="Name from first message" />
+            <button type="submit">Rename</button>
+        </form>
+        <form class="study-chat-setting" @onsubmit="SetModelAsync" @onsubmit:preventDefault>
+            <label for="study-chat-model">OpenAI model ID</label>
+            <input id="study-chat-model" maxlength="@StudyReplyRequest.ModelLimit" @bind="model"
+                placeholder="Relay default" autocomplete="off" spellcheck="false" />
+            <button type="submit">Apply</button>
+        </form>
+        <p class="study-chat-note">Leave the model blank to use the PC relay’s default.</p>
+        @if (modelError is not null)
+        {
+            <p class="study-status" role="alert">@modelError</p>
+        }
+        @if (confirmDelete)
+        {
+            <p>Delete this chat and its messages from this device?</p>
+            <button type="button" @onclick="DeleteAsync">Delete chat</button>
+            <button type="button" @onclick="() => confirmDelete = false">Cancel</button>
+        }
+        else
+        {
+            <button type="button" @onclick="() => confirmDelete = true">Delete chat…</button>
+        }
+    </fieldset>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public string ActiveCompanion { get; set; } = "";
+    [Parameter] public EventCallback ChatChanged { get; set; }
+    [Parameter] public EventCallback ModelChanged { get; set; }
+
+    private string title = "";
+    private string model = "";
+    private string? modelError;
+    private bool confirmDelete;
+
+    protected override void OnInitialized()
+    {
+        title = Chats.Current.Title ?? "";
+        model = Chats.Current.Model ?? "";
+    }
+
+    private async Task OpenAsync(Guid id)
+    {
+        Chats.OpenChat(id);
+        await ChatChanged.InvokeAsync();
+    }
+
+    private void Rename()
+    {
+        Chats.Rename(title);
+        title = Chats.Current.Title ?? "";
+    }
+
+    private async Task SetModelAsync()
+    {
+        if (Chats.SetModel(model))
+        {
+            model = Chats.Current.Model ?? "";
+            modelError = null;
+            await ModelChanged.InvokeAsync();
+        }
+        else
+        {
+            modelError = "Enter a model ID using letters, numbers, dashes, underscores, periods, or colons.";
+        }
+    }
+
+    private async Task DeleteAsync()
+    {
+        Chats.DeleteCurrent();
+        await ChatChanged.InvokeAsync();
+    }
+}

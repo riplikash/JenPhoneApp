@@ -1,0 +1,125 @@
+@using Jen.Workshop
+@using Microsoft.JSInterop
+@inject IJSRuntime JavaScript
+
+<main class="workshop" aria-labelledby="workshop-title">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <defs>
+            <path id="knot" d="M16 2Q-5 29 29 24Q16 -6 3 24Q37 29 16 2ZM26 17A10 10 0 1 1 6 17A10 10 0 1 1 26 17"/>
+            <path id="book" d="M16 9Q11 5 2 6V25Q10 23 16 27Q22 23 30 25V6Q21 5 16 9V27M5 4Q11 3 16 7Q21 3 27 4"/>
+            <path id="cards" d="M8 7L21 3L29 24L16 29ZM10 12L4 11L2 27L12 28M17 10L20 14L24 14L21 17L22 21L18 18L15 19L16 15L13 13L17 13Z"/>
+            <path id="moon" d="M17 2A14 14 0 1 0 30 21A12 12 0 0 1 17 2ZM23 5V13M19 9H27M28 14V18M26 16H30"/>
+            <path id="bowl" d="M3 15H29Q27 25 20 25L23 29H9L12 25Q5 25 3 15ZM18 15L27 3Q32 1 30 6L22 15M13 15Q12 6 4 5Q4 13 13 12L17 15"/>
+            <path id="sigil" d="M16 2A14 14 0 1 0 16.01 2M16 3L4 22H28ZM16 29L4 10H28Z"/>
+        </defs>
+    </svg>
+    <header class="workshop-header">
+        <h1 tabindex="-1" @ref="heading" id="workshop-title">Magical Workshop</h1>
+        <button type="button" class="workshop-rooms" aria-haspopup="dialog"
+                aria-controls="room-switcher" @onclick="Rooms">Rooms <span aria-hidden="true">⌄</span></button>
+    </header>
+    <div class="workshop-dashboard @(tarotOpen ? "has-tarot" : "")">
+        <section class="workshop-scene" aria-label="Jen’s workbench">
+            <workshop-jen role="button" tabindex="0" aria-label="Interact with Jen"></workshop-jen>
+            <div class="workshop-scene-caption"><strong>Jen</strong><span>Magical advisor</span></div>
+        </section>
+        @if (tarotOpen)
+        {
+            <TarotWorkspace Close="CloseTarot" />
+        }
+        else
+        {
+        <div class="workshop-reference">
+            <button type="button" class="workshop-lunar" @onclick="() => Open(WorkshopTool.Celestial)">
+                <span class="workshop-moon" aria-hidden="true">@(moon?.Symbol ?? "☾")</span>
+                <span>
+                    <strong>@(moon?.PhaseName ?? "Celestial calendar")</strong>
+                    @if (moon is { } current)
+                    {
+                        <small>Next · @current.Next.Name, @current.Next.InZone(TimeZoneInfo.Local).ToString("MMM d")</small>
+                    }
+                    else
+                    {
+                        <small>Browse the bundled lunar dates</small>
+                    }
+                </span>
+                <span aria-hidden="true">›</span>
+            </button>
+            <section aria-labelledby="workshop-tools">
+                <h2 id="workshop-tools">Workshop tools</h2>
+                <div class="workshop-tools">
+                    @foreach (var tool in Tools)
+                    {
+                        <button type="button" @onclick="() => Open(tool.Id)" aria-haspopup="dialog">
+                            @Icon(tool.Icon)
+                            <span><strong>@tool.Title</strong><small>@tool.Description</small></span>
+                        </button>
+                    }
+                </div>
+            </section>
+        </div>
+        }
+    </div>
+    <dialog @ref="dialog" class="workshop-panel" aria-labelledby="workshop-panel-title">
+        <header class="workshop-panel-header">
+            <h2 id="workshop-panel-title">@CurrentTool.Title</h2>
+            <form method="dialog"><button type="submit" autofocus>Done</button></form>
+        </header>
+        @if (active == WorkshopTool.Celestial)
+        {
+            <WorkshopCalendar @key="active" />
+        }
+        else
+        {
+            <WorkshopReferencePanel @key="active" Tool="@active" />
+        }
+    </dialog>
+</main>
+
+@code {
+    [Parameter] public EventCallback Rooms { get; set; }
+    private ElementReference heading;
+    private ElementReference dialog;
+    private WorkshopTool active = WorkshopTool.Celestial;
+    private LunarOverview? moon;
+    private bool tarotOpen;
+    private Tool CurrentTool => Tools.First(tool => tool.Id == active);
+
+    private sealed record Tool(WorkshopTool Id, string Icon, string Title, string Description);
+
+    private static readonly Tool[] Tools =
+    [
+        new(WorkshopTool.Celestial, "moon", "Celestial calendar", "Lunar phases and observances"),
+        new(WorkshopTool.Tarot, "cards", "Tarot", "Browse cards or lay out a reading"),
+        new(WorkshopTool.Workings, "book", "Rituals & workings", "Guides for a session"),
+        new(WorkshopTool.Sigils, "sigil", "Sigils & symbols", "Marks and their meanings"),
+        new(WorkshopTool.Crafting, "bowl", "Crafting", "Materials and preparation"),
+        new(WorkshopTool.Practice, "knot", "Practice journal", "Prompts for your own records")
+    ];
+
+    protected override void OnInitialized() => RefreshMoon();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) await heading.FocusAsync(preventScroll: true);
+    }
+
+    private void RefreshMoon() => moon = LunarCalendar.Current(DateTimeOffset.UtcNow);
+
+    private static RenderFragment Icon(string name) =>
+        @<svg viewBox="0 0 32 32" aria-hidden="true"><use href="@("#" + name)" /></svg>;
+
+    private async Task Open(WorkshopTool tool)
+    {
+        if (tool == WorkshopTool.Tarot)
+        {
+            tarotOpen = true;
+            return;
+        }
+        active = tool;
+        RefreshMoon();
+        await JavaScript.InvokeVoidAsync("manorRooms.open", dialog);
+    }
+
+    private void CloseTarot() => tarotOpen = false;
+}

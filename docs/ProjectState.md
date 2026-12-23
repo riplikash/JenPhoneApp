@@ -1,6 +1,8 @@
 # Project state
 
-Last updated: 2026-12-13
+Last updated: 2026-12-14
+
+Tarot 0.0.12 (13) adds an offline reading workspace with an illustrated deck, the Circle and Daily presets, three-card layouts, physical-card placement, and local draft and saved readings. All 14 Workshop tests and both Workshop animation tests passed. The signed dual-ABI local APK passed signature and alignment checks. The emulator reported 0.0.12 (13) and rendered Entry Hall and Magical Workshop. Physical Fold and Flip touch checks remain open. The private working-circle graphic stays local. Next, verify the reading workflow on the Fold cover and unfolded displays.
 
 Active milestone: [01 — Animation Playground](milestones/01-AnimationPlayground.md)
 

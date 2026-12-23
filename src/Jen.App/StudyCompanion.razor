@@ -1,0 +1,67 @@
+@implements IAsyncDisposable
+@inject PlaybackLifecycle Lifecycle
+
+<SpriteFrame Frame="@Companion.Presentation.Resolve(player.Current)" CssClass="study-companion-sprite" />
+
+@code {
+    [Parameter, EditorRequired] public CompanionOption Companion { get; set; } = default!;
+    [Parameter] public string? ReplyClip { get; set; }
+
+    private readonly CancellationTokenSource cancellation = new();
+    private AnimationPlayer player = default!;
+    private Task? playback;
+    private string? lastReplyClip;
+    private long lastTick;
+
+    protected override void OnParametersSet()
+    {
+        if (playback is null)
+        {
+            player = new AnimationPlayer(Companion.Presentation.Definition);
+            Play(ReplyClip ?? "waving");
+            playback = TickAsync(cancellation.Token);
+        }
+        else if (lastReplyClip != ReplyClip)
+        {
+            Play(ReplyClip ?? player.Definition.Idle.Id);
+        }
+
+        lastReplyClip = ReplyClip;
+    }
+
+    private void Play(string clip)
+    {
+        player.Play(player.Definition.Clips.Any(candidate => candidate.Id == clip)
+            ? clip : player.Definition.Idle.Id);
+        lastTick = Stopwatch.GetTimestamp();
+    }
+
+    private async Task TickAsync(CancellationToken token)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(33));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(token))
+            {
+                await InvokeAsync(() =>
+                {
+                    var now = Stopwatch.GetTimestamp();
+                    var elapsed = Stopwatch.GetElapsedTime(lastTick, now);
+                    lastTick = now;
+                    if (!token.IsCancellationRequested && Lifecycle.IsActive &&
+                        elapsed <= TimeSpan.FromMilliseconds(250) && player.Advance(elapsed))
+                        StateHasChanged();
+                });
+            }
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        cancellation.Cancel();
+        if (playback is not null)
+            await playback;
+        cancellation.Dispose();
+    }
+}

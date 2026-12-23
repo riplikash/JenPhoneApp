@@ -1,0 +1,55 @@
+@using Jen.Workshop
+
+<div class="workshop-panel-body">
+    <div class="workshop-month">
+        <button type="button" aria-label="Previous month" disabled="@(month <= LunarCalendar.FirstMonth)" @onclick="() => Move(-1)">‹</button>
+        <h3 aria-live="polite">@month.ToString("MMMM yyyy")</h3>
+        <button type="button" aria-label="Next month" disabled="@(month >= LunarCalendar.LastMonth)" @onclick="() => Move(1)">›</button>
+    </div>
+    <div class="workshop-month-controls">
+        <button type="button" @onclick="Reset" disabled="@(month == DefaultMonth())">Reset</button>
+        <span>2026–2028 · Device time</span>
+    </div>
+    <h3>Lunar phases</h3>
+    <ol class="workshop-events">
+        @foreach (var phase in LunarCalendar.Month(month, TimeZoneInfo.Local))
+        {
+            <li>
+                <strong>@phase.Event.Name</strong>
+                <time datetime="@phase.LocalTime.ToString("o")">@($"{phase.LocalTime:ddd, MMM d} · {phase.LocalTime:t}")</time>
+            </li>
+        }
+    </ol>
+    <p class="workshop-source">Phase timings from the <a href="@LunarCalendar.Source">U.S. Naval Observatory</a>.</p>
+    @if (month.Month is 8 or 11)
+    {
+        <h3>Symbolic observances</h3>
+        <dl class="workshop-observance">
+            @if (month.Month == 8)
+            {
+                <dt>August 8 · Lion’s Gate</dt>
+                <dd>A numerological observance. Use it as a prompt to set an intention for the coming weeks.</dd>
+            }
+            else
+            {
+                <dt>November 11 · 11/11</dt>
+                <dd>A numerological observance. Use it as a prompt to review an intention you already set.</dd>
+            }
+        </dl>
+    }
+</div>
+
+@code {
+    private DateOnly month = DefaultMonth();
+
+    private static DateOnly DefaultMonth()
+    {
+        var today = DateTime.Today;
+        var current = new DateOnly(today.Year, today.Month, 1);
+        if (current < LunarCalendar.FirstMonth) return LunarCalendar.FirstMonth;
+        return current > LunarCalendar.LastMonth ? LunarCalendar.LastMonth : current;
+    }
+
+    private void Move(int delta) => month = month.AddMonths(delta);
+    private void Reset() => month = DefaultMonth();
+}
