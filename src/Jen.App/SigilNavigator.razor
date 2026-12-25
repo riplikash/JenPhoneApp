@@ -150,8 +150,8 @@
             var next = new Dictionary<string, string>();
             foreach (var item in gallery.Page)
             {
-                if (await Catalog.ReadImageAsync(item, lifetime.Token) is { Length: > 0 } bytes
-                    && await Task.Run(() => SigilImagePreview.Create(bytes, 256), lifetime.Token) is { } preview)
+                if (await Catalog.ReadDisplayImageAsync(item, lifetime.Token) is { } image
+                    && await Task.Run(() => SigilImagePreview.Create(image, 256), lifetime.Token) is { } preview)
                     next[item.Id] = preview;
             }
             images = next;
@@ -188,8 +188,8 @@
         busy = true;
         try
         {
-            if (await Catalog.ReadImageAsync(sigil, lifetime.Token) is { Length: > 0 } bytes)
-                detailImage = await Task.Run(() => SigilImagePreview.Create(bytes, 1440), lifetime.Token) ?? detailImage;
+            if (await Catalog.ReadDisplayImageAsync(sigil, lifetime.Token) is { } image)
+                detailImage = await Task.Run(() => SigilImagePreview.Create(image, 1440), lifetime.Token) ?? detailImage;
             if (gallery.PageSize != desiredCapacity) await LoadPageAsync();
         }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }

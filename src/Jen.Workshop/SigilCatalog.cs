@@ -4,15 +4,9 @@ using Jen.Knowledge;
 namespace Jen.Workshop;
 
 public sealed record Sigil(string Id, string Title, string? Date, string[] Recipients, string ImagePath,
-    bool IsFavorite, bool IsArchived, string[] Tags, string Notes)
+    bool IsFavorite, bool IsArchived, string[] Tags, string Notes, string? SvgPath = null)
 {
-    public string ImageMimeType => Path.GetExtension(ImagePath).ToLowerInvariant() switch
-    {
-        ".png" => "image/png",
-        ".jpg" or ".jpeg" => "image/jpeg",
-        ".webp" => "image/webp",
-        _ => throw new InvalidDataException("Unsupported sigil image format.")
-    };
+    public string ImageMimeType => SigilAssets.CardMimeType(ImagePath);
 }
 
 public sealed class SigilCatalog(IKnowledgeReader reader)
@@ -31,10 +25,8 @@ public sealed class SigilCatalog(IKnowledgeReader reader)
         foreach (var item in index.Sigils)
         {
             if (item is null || string.IsNullOrWhiteSpace(item.Id) || !ids.Add(item.Id)
-                || string.IsNullOrWhiteSpace(item.Title) || string.IsNullOrWhiteSpace(item.ImagePath)
-                || !item.ImagePath.StartsWith("images/", StringComparison.Ordinal)
-                || item.ImagePath.Contains('\\') || item.ImagePath.Contains(':')
-                || item.ImagePath.Split('/').Any(part => part is "" or "." or "..")
+                || string.IsNullOrWhiteSpace(item.Title) || !SigilAssets.IsCardPath(item.ImagePath)
+                || (item.SvgPath is not null && !SigilAssets.IsVectorPath(item.SvgPath))
                 || item.Recipients is null || item.Tags is null || item.Notes is null)
                 throw new InvalidDataException("Invalid sigil entry.");
             _ = item.ImageMimeType;
@@ -45,12 +37,31 @@ public sealed class SigilCatalog(IKnowledgeReader reader)
     public Task<byte[]?> ReadImageAsync(Sigil sigil, CancellationToken cancellationToken = default) =>
         reader.ReadAsync(sigil.ImagePath, cancellationToken);
 
+    public async Task<SigilImage?> ReadDisplayImageAsync(Sigil sigil, CancellationToken cancellationToken = default)
+    {
+        if (sigil.SvgPath is { } svgPath && await reader.ReadAsync(svgPath, cancellationToken) is { Length: > 0 } vector)
+        {
+            SigilAssets.ValidateVector(vector);
+            return new SigilImage(vector, SigilAssets.SvgMimeType);
+        }
+        return await ReadImageAsync(sigil, cancellationToken) is { Length: > 0 } card
+            ? new SigilImage(card, sigil.ImageMimeType) : null;
+    }
+
     public async Task ValidateAsync(CancellationToken cancellationToken = default)
     {
         var entries = await LoadAsync(cancellationToken);
         if (entries.Count == 0) throw new InvalidDataException("No sigils were found in this archive.");
         foreach (var entry in entries)
+        {
             if (await ReadImageAsync(entry, cancellationToken) is not { Length: > 0 })
                 throw new InvalidDataException("A referenced sigil image is missing.");
+            if (entry.SvgPath is { } svgPath)
+            {
+                var vector = await reader.ReadAsync(svgPath, cancellationToken)
+                    ?? throw new InvalidDataException("A referenced sigil SVG is missing.");
+                SigilAssets.ValidateVector(vector);
+            }
+        }
     }
 }

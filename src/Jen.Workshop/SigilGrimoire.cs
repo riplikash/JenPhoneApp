@@ -4,7 +4,7 @@ namespace Jen.Workshop;
 
 public sealed record SigilEntry(
     string Id, string Title, string? Date, string[]? Recipients, string ImagePath,
-    bool IsFavorite, bool IsArchived, string? Notes, string[]? Tags)
+    bool IsFavorite, bool IsArchived, string? Notes, string[]? Tags, string? SvgPath = null)
 {
     internal bool Matches(string term) =>
         new[] { Title, Date, Notes }.Concat(Recipients ?? []).Concat(Tags ?? [])
@@ -24,7 +24,8 @@ public sealed class SigilGrimoire
         var index = JsonSerializer.Deserialize<Index>(json.TrimStart('\uFEFF'), Json);
         if (index is not { SchemaVersion: 2, Sigils: not null } ||
             index.Sigils.Any(entry => entry is null || string.IsNullOrWhiteSpace(entry.Id) ||
-                string.IsNullOrWhiteSpace(entry.Title) || !IsImagePath(entry.ImagePath)) ||
+                string.IsNullOrWhiteSpace(entry.Title) || !SigilAssets.IsCardPath(entry.ImagePath) ||
+                (entry.SvgPath is not null && !SigilAssets.IsVectorPath(entry.SvgPath))) ||
             index.Sigils.Select(entry => entry.Id).Distinct(StringComparer.Ordinal).Count() != index.Sigils.Count)
             throw new InvalidDataException("The Sigil Grimoire index has an unsupported format.");
 
@@ -36,12 +37,6 @@ public sealed class SigilGrimoire
         var terms = query.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
         return terms.Length == 0 ? Entries : Entries.Where(entry => terms.All(entry.Matches)).ToArray();
     }
-
-    private static bool IsImagePath(string? path) =>
-        path is not null && path.StartsWith("images/", StringComparison.Ordinal) &&
-        path.EndsWith(".png", StringComparison.OrdinalIgnoreCase) &&
-        path.Split('/').All(part => part.Length > 0 && part is not ("." or "..") &&
-            !part.Contains('\\') && !part.Contains(':'));
 
     private sealed record Index(int SchemaVersion, IReadOnlyList<SigilEntry> Sigils);
 }

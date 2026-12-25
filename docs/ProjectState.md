@@ -1,12 +1,19 @@
 # Project state
 
-Last updated: 2026-12-23
+Last updated: 2026-12-24
 
 The 0.0.20 (21) integration combines the local Tarot gesture and direct OpenAI changes with the public responsive Sigil Navigator. It also carries forward the local Sigil Grimoire carousel and its existing private archive storage. The two Workshop entries retain their respective saved collections. Next, verify an in-place upgrade and both views on the Fold, then exercise direct OpenAI using the on-device key.
 
 
 Tarot 0.0.12 (13) adds an offline reading workspace with an illustrated deck, the Circle and Daily presets, three-card layouts, physical-card placement, and local draft and saved readings. All 14 Workshop tests and both Workshop animation tests passed. The signed dual-ABI local APK passed signature and alignment checks. The emulator reported 0.0.12 (13) and rendered Entry Hall and Magical Workshop. Physical Fold and Flip touch checks remain open. The private working-circle graphic stays local. Next, verify the reading workflow on the Fold cover and unfolded displays.
 
+
+## Sigil vector assets (2026-12-24)
+
+- Feature branch `feature/sigil-svg` (app version 0.0.21 / 22) extends the existing schema-v2 index with optional, explicit `svgPath` alongside the unchanged original `imagePath`. Imports validate both declared assets before replacing a saved snapshot. Legacy card-only archives remain readable. Both the responsive Navigator and Grimoire carousel prefer vector images, using image-only SVG rendering (static geometry; no active content), and fall back to cards for legacy entries. The Navigator does not rasterize vector previews.
+- Private artwork and the updated private index are maintained independently in the authorized knowledge source; no personal assets or metadata are present in this public branch. Inferred inscription guides are not historical stroke order. Animation playback is out of scope for this slice.
+- Added focused tests for vector preference, original retention, legacy fallback, unsafe paths/content, and atomic import when a declared vector is missing. JavaScript syntax checked locally; no .NET SDK/Android workload is available in the selected executor. [Android CI run 51726497618](https://github.com/riplikash/JenPhoneApp/actions/runs/51726497618) passed all five test steps, dependency setup, signed debug Android publish and artifact upload for implementation commit `d1ce2e7`. [0.0.21 (22) APK artifact](https://github.com/riplikash/JenPhoneApp/actions/runs/51726497618/artifacts/17824604075). Physical visual acceptance and APK installation remain unverified.
+- Next: verify CI, import the vector-enabled private archive into both Workshop views on the Fold, inspect scaled glyph rendering, then define playback for the editable inscription guides.
 
 ## Integration checkpoint (2026-12-23)
 
