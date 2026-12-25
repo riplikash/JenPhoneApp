@@ -60,7 +60,30 @@ public sealed class SigilGrimoireTests
         }
     }
 
-    private static MemoryStream CreateArchive(bool includeImage)
+    [Fact]
+    public void Import_VectorAndCard_PrefersVectorAndKeepsOriginal()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"sigils-{Guid.NewGuid():N}", "grimoire.zip");
+        try
+        {
+            var store = new SigilGrimoireArchive(path);
+            const string vector = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4"/></svg>""";
+            using var archive = CreateArchive(includeImage: true, includeVectorReference: true, svg: vector);
+            store.Import(archive);
+            var entry = Assert.Single(store.Load()!.Entries);
+            var displayed = store.OpenDisplayImage(entry);
+            Assert.Equal("image/svg+xml", displayed.MimeType);
+            Assert.Equal(vector, System.Text.Encoding.UTF8.GetString(displayed.Bytes));
+            using var original = store.OpenImage(entry);
+            Assert.Equal(137, original.ReadByte());
+            using var missingVector = CreateArchive(includeImage: true, includeVectorReference: true);
+            Assert.Throws<InvalidDataException>(() => store.Import(missingVector));
+            Assert.Equal("image/svg+xml", store.OpenDisplayImage(Assert.Single(store.Load()!.Entries)).MimeType);
+        }
+        finally { Directory.Delete(Path.GetDirectoryName(path)!, recursive: true); }
+    }
+
+    private static MemoryStream CreateArchive(bool includeImage, bool includeVectorReference = false, string? svg = null)
     {
         var contents = new MemoryStream();
         using (var archive = new ZipArchive(contents, ZipArchiveMode.Create, leaveOpen: true))
@@ -68,11 +91,17 @@ public sealed class SigilGrimoireTests
             const string root = "TansStudy-main/blake/grimoires/sigil/";
             using (var index = new StreamWriter(archive.CreateEntry(root + "sigil-index.json").Open()))
             {
-                index.Write("""
+                var json = """
                     {"schemaVersion":2,"sigils":[{"id":"1","title":"Light","imagePath":"images/light.png"}]}
-                    """);
+                    """;
+                index.Write(includeVectorReference ? json.Replace("\"imagePath\":", "\"svgPath\":\"images/light.svg\",\"imagePath\":") : json);
             }
             archive.CreateEntry("TansStudy-main/unrelated.md");
+            if (svg is not null)
+            {
+                using var vector = new StreamWriter(archive.CreateEntry(root + "images/light.svg").Open());
+                vector.Write(svg);
+            }
             if (includeImage)
             {
                 using var image = archive.CreateEntry(root + "images/light.png").Open();

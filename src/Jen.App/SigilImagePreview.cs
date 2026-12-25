@@ -1,4 +1,5 @@
 using Android.Graphics;
+using Jen.Workshop;
 
 namespace Jen.App;
 
@@ -6,6 +7,11 @@ namespace Jen.App;
 // of megabytes) through the Blazor bridge. Original files remain untouched.
 public static class SigilImagePreview
 {
+    public static string? Create(SigilImage image, int maximumSide) =>
+        image.MimeType == "image/svg+xml"
+            ? "data:image/svg+xml;base64," + Convert.ToBase64String(image.Bytes)
+            : Create(image.Bytes, maximumSide);
+
     public static string? Create(byte[] bytes, int maximumSide)
     {
         using var bounds = new BitmapFactory.Options { InJustDecodeBounds = true };

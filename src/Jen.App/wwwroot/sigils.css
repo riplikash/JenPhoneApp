@@ -69,3 +69,9 @@
 .sigil-notes { white-space: pre-wrap; line-height: 1.55; overflow-wrap: anywhere; }
 .sigil-empty, .sigil-error { padding: 12px; background: #281b23; border-radius: 8px; line-height: 1.45; }
 .sigil-error { border: 1px solid #a16b5f; }
+
+/* Standalone vector glyphs are gold and transparent, so provide a dark field.
+   Original card images retain the existing background and sizing. */
+.sigil-art img[src^="data:image/svg+xml"], .sigil-large[src^="data:image/svg+xml"] {
+    background: #14352c;
+}

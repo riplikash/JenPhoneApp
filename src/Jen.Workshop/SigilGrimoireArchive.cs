@@ -23,6 +23,19 @@ public sealed class SigilGrimoireArchive(string path)
         return new MemoryStream(Read(archive.GetEntry(entry.ImagePath), MaxImageBytes), writable: false);
     }
 
+    public SigilImage OpenDisplayImage(SigilEntry entry)
+    {
+        using var archive = ZipFile.OpenRead(path);
+        if (entry.SvgPath is { } svgPath && archive.GetEntry(svgPath) is { } vectorEntry)
+        {
+            var vector = Read(vectorEntry, MaxImageBytes);
+            SigilAssets.ValidateVector(vector);
+            return new SigilImage(vector, SigilAssets.SvgMimeType);
+        }
+        return new SigilImage(Read(archive.GetEntry(entry.ImagePath), MaxImageBytes),
+            SigilAssets.CardMimeType(entry.ImagePath));
+    }
+
     public SigilGrimoire Import(Stream source)
     {
         using var archive = new ZipArchive(source, ZipArchiveMode.Read, leaveOpen: true);
@@ -40,6 +53,12 @@ public sealed class SigilGrimoireArchive(string path)
                 Write(output, IndexName, indexBytes);
                 foreach (var image in grimoire.Entries.Select(entry => entry.ImagePath).Distinct(StringComparer.Ordinal))
                     Write(output, image, Read(archive.GetEntry(prefix + image), MaxImageBytes));
+                foreach (var vector in grimoire.Entries.Select(entry => entry.SvgPath).OfType<string>().Distinct(StringComparer.Ordinal))
+                {
+                    var bytes = Read(archive.GetEntry(prefix + vector), MaxImageBytes);
+                    SigilAssets.ValidateVector(bytes);
+                    Write(output, vector, bytes);
+                }
             }
             File.Move(staging, path, overwrite: true);
             return grimoire;
