@@ -33,3 +33,6 @@ The owner supplied `9773.png` in the Phone App project conversation. Binary insp
 
 ## Publication decision
 The owner approved committing Jen's generated character artwork and sprite atlases to the public repository on 2026-12-11. The approved runtime PNG is at `src/Jen.App/wwwroot/assets/pocket-jen/atlas.png`. Version runtime assets and sanitized animation metadata alongside code for reproducible builds. Private lore, conversations, credentials and unrelated private assets remain excluded. This supersedes earlier publication restrictions for these approved assets.
+
+## Room backgrounds (2026-12-28)
+The Entry Hall and Magical Workshop styles referenced `wwwroot/assets/manor-atrium.png` and `workbench.png`, neither of which was tracked on any available app branch. The original exact assets were unavailable in this checkout and the saved reference archive. Added newly generated, generic character-free room backgrounds as optimized WebP assets at the corresponding stylesheet paths (1280 pixels wide); these are replacement development assets, not recovered originals or private Manor lore artwork. A JS check verifies the expected files are packaged with the source. Retain the original CSS crop/gradient and replace these assets with the originals if recovered and authorized for publication.

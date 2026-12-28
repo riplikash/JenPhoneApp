@@ -8,6 +8,7 @@ customElements.define("workshop-jen", class extends HTMLElement {
         const layers = tracks(map).map(track => {
             const image = new Image();
             image.alt = "";
+            image.draggable = false;
             image.src = root + track.asset;
             image.style.width = track.columns * 100 + "%";
             image.style.transform = track.rest;

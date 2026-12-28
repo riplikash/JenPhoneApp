@@ -60,7 +60,7 @@
     border: 1px solid var(--workshop-rim);
     border-radius: 13px;
     background: linear-gradient(0deg, #100a13f2, transparent 36%),
-        url(assets/workbench.png) center 57% / cover no-repeat, #21161a;
+        url(assets/workbench.webp) center 57% / cover no-repeat, #21161a;
     box-shadow: 0 5px 18px #0005;
 }
 
@@ -75,9 +75,20 @@ workshop-jen {
     overflow: hidden;
     filter: drop-shadow(0 2px 4px #1c0504);
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
 }
 
-workshop-jen img { position: absolute; inset: 0 auto auto 0; max-width: none; }
+/* Tapping Jen is a reaction, not a selection. Retain a real keyboard focus indicator. */
+.workshop workshop-jen:focus:not(:focus-visible) { outline: none; }
+workshop-jen img {
+    position: absolute;
+    inset: 0 auto auto 0;
+    max-width: none;
+    pointer-events: none;
+    -webkit-user-drag: none;
+}
 .workshop-scene-caption {
     position: absolute;
     inset: auto auto 12px 14px;

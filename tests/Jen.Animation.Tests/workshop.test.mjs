@@ -29,3 +29,13 @@ test("Reaction_RepeatedTaps_CyclesPosesAndReleasesFace", async () => {
         assert.ok(frames.every(f => !f.transform.includes("NaN")));
     }
 });
+
+test("Manor room backgrounds are packaged at their stylesheet URLs", () => {
+    const root = "src/Jen.App/wwwroot/";
+    for (const [style, asset] of [["manor.css", "manor-atrium.webp"], ["workshop.css", "workbench.webp"]]) {
+        assert.ok(readFileSync(root + style, "utf8").includes("assets/" + asset));
+        const webp = readFileSync(root + "assets/" + asset);
+        assert.equal(webp.subarray(0, 4).toString(), "RIFF");
+        assert.equal(webp.subarray(8, 12).toString(), "WEBP");
+    }
+});

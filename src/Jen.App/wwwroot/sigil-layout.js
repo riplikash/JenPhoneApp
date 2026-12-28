@@ -24,8 +24,10 @@ if (typeof window !== "undefined") {
                 const style = getComputedStyle(workshop);
                 const header = workshop.querySelector(".workshop-header");
                 const verticalPadding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
-                // Internal title, import toolbar, pager and their gaps reserve 164 px.
-                const height = workshop.clientHeight - verticalPadding - (header?.offsetHeight ?? 0) - 12 - 164;
+                const layoutChrome = [...root.querySelectorAll(
+                    ".sigil-header, .sigil-github, .sigil-toolbar, .sigil-pagination, .sigil-error")]
+                    .reduce((height, element) => height + element.offsetHeight + 12, 0);
+                const height = workshop.clientHeight - verticalPadding - (header?.offsetHeight ?? 0) - 12 - layoutChrome;
                 const next = sigilGridLayout(root.clientWidth, height);
                 const key = next.columns + ":" + next.capacity;
                 if (key === previous) return;
