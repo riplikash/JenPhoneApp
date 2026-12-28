@@ -70,6 +70,43 @@ public class SigilGalleryTests
         Assert.Contains(gallery.Page, sigil => sigil.Id == "23");
     }
 
+    [Fact]
+    public void MoveSelection_CrossesPagesAndStopsAtEnds()
+    {
+        var gallery = new SigilGallery(Create(5), 2);
+        gallery.Open("1");
+
+        gallery.MoveSelection(1);
+        Assert.Equal("2", gallery.Selected?.Id);
+        Assert.Equal(1, gallery.PageIndex);
+        gallery.MoveSelection(-1);
+        gallery.MoveSelection(-1);
+        gallery.MoveSelection(-1);
+
+        Assert.Equal("0", gallery.Selected?.Id);
+        Assert.False(gallery.CanSelectPrevious);
+        gallery.Close();
+        Assert.Equal(0, gallery.PageIndex);
+    }
+
+    [Theory]
+    [InlineData(SigilOrder.Newest, "2,0,1")]
+    [InlineData(SigilOrder.Oldest, "0,2,1")]
+    [InlineData(SigilOrder.NameAscending, "1,0,2")]
+    [InlineData(SigilOrder.NameDescending, "2,0,1")]
+    public void SetOrder_UsesDatesOrNamesAndKeepsUndatedLast(SigilOrder order, string expected)
+    {
+        var entries = Create(3);
+        entries[0] = entries[0] with { Title = "Bramble", Date = "2024-01-02" };
+        entries[1] = entries[1] with { Title = "amber", Date = null };
+        entries[2] = entries[2] with { Title = "Cedar", Date = "2025-02-01" };
+        var gallery = new SigilGallery(entries, 3);
+
+        gallery.SetOrder(order);
+
+        Assert.Equal(expected, string.Join(",", gallery.Page.Select(entry => entry.Id)));
+    }
+
     private static Sigil[] Create(int count) => Enumerable.Range(0, count)
         .Select(i => new Sigil(i.ToString(), "Example", null, [], "images/test.png", false, false, [], "")).ToArray();
 }

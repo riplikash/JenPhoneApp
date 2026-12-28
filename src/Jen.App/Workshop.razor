@@ -76,10 +76,6 @@
         {
             <WorkshopCalendar @key="active" />
         }
-        else if (active == WorkshopTool.SigilGrimoire)
-        {
-            <WorkshopSigilGrimoire />
-        }
         else
         {
             <WorkshopReferencePanel @key="active" Tool="@active" />
@@ -105,7 +101,6 @@
         new(WorkshopTool.Tarot, "cards", "Tarot", "Browse cards or lay out a reading"),
         new(WorkshopTool.Workings, "book", "Rituals & workings", "Guides for a session"),
         new(WorkshopTool.Sigils, "sigil", "Sigils", "Browse your sigil collection"),
-        new(WorkshopTool.SigilGrimoire, "sigil", "Sigil Grimoire", "Browse your imported cards in a carousel"),
         new(WorkshopTool.Crafting, "bowl", "Crafting", "Materials and preparation"),
         new(WorkshopTool.Practice, "knot", "Practice journal", "Prompts for your own records")
     ];
